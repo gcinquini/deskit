@@ -7,10 +7,10 @@ import des.LibreriaDeRutinas;
 /**
  * Librería de rutinas con su propio Random y semilla (D23).
  *
- * Cada arribo sortea siempre en el mismo orden: próximo arribo, sector, gravedad
- * y autorización de traslado. La cantidad de sorteos por paciente no depende de
- * las camas, así que, con la misma semilla, todos los escenarios ven los mismos
- * pacientes (números aleatorios comunes).
+ * Cada arribo sortea siempre en el mismo orden: próximo arribo, sector y
+ * gravedad. La cantidad de sorteos por paciente no depende de las camas, así
+ * que, con la misma semilla, todos los escenarios ven los mismos pacientes
+ * (números aleatorios comunes).
  */
 public class LibreriaDeRutinasInternacion extends LibreriaDeRutinas {
 
@@ -31,7 +31,7 @@ public class LibreriaDeRutinasInternacion extends LibreriaDeRutinas {
 		if (!Parametros.ARRIBOS_EXPONENCIALES) {
 			return media;
 		}
-		return -media * Math.log(1.0 - random.nextDouble()); // PROVISORIO: exponencial sin ajustar
+		return -media * Math.log(1.0 - random.nextDouble()); // exponencial (SIMIO)
 	}
 
 	/** Código de sector 1..3. */
@@ -47,11 +47,6 @@ public class LibreriaDeRutinasInternacion extends LibreriaDeRutinas {
 	/** Determinístico por gravedad (D17): hoy no consume números aleatorios. */
 	public double diasInternacion(int gravedad) {
 		return Parametros.DIAS_POR_GRAVEDAD[gravedad - 1];
-	}
-
-	/** Se sortea para todos los pacientes, para mantener la sincronía entre escenarios. A CONFIRMAR D14. */
-	public boolean autorizaTraslado() {
-		return random.nextDouble() < Parametros.P_AUTORIZA_TRASLADO;
 	}
 
 	/** Transformada inversa de una distribución discreta. Devuelve el índice 0..n-1. */

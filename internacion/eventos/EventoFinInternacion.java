@@ -44,9 +44,6 @@ public class EventoFinInternacion extends EventoInternacion {
 		c.registrarAlta(t, s.getCodigo());
 		traza("El MODELO da el alta a " + paciente.descripcion() + " y libera su cama en " + s.getId() + ".");
 
-		// A CONFIRMAR D15: el alta dispara la remoción si hay pacientes de este sector esperando.
-		if (m.getCola().hayPacientesDelSector(s.getCodigo())) {
-			finalizarRemocion(m, c, eventos, t, s);
-		}
+		revisarCamas(m, c, eventos, t, s); // después de cada alta (D14/D15 cerradas, SIMIO)
 	}
 }

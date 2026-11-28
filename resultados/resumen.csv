@@ -1,12 +1,12 @@
 escenario;salida;media;desvio;ic95_inf;ic95_sup;n
-base;Pacientes internados en Pediatría;483,433333;66,157432;458,732516;508,134150;30
-base;Pacientes internados en Terapia Intensiva Pediátrica;161,433333;10,394572;157,552372;165,314294;30
-base;Pacientes internados en Neonatología;95,633333;9,949817;91,918428;99,348239;30
-base;Pacientes derivados al Hospital de Niños;43,800000;7,087629;41,153733;46,446267;30
-base;Pacientes que esperaron en el SEMET;723,233333;38,699268;708,784412;737,682255;30
-base;Tiempo promedio de espera en el SEMET (días);21,474533;8,143389;18,434083;24,514983;30
-base;% de pacientes que consiguen cama sin espera;19,788359;2,499252;18,855228;20,721490;30
-base;% de utilización de camas en Pediatría;98,129138;0,771694;97,841015;98,417261;30
-base;% de utilización de camas en Terapia Intensiva;83,497484;6,042451;81,241449;85,753520;30
-base;% de utilización de camas en Neonatología;21,890992;3,464395;20,597511;23,184473;30
-base;Longitud promedio de la cola;89,616327;36,844667;75,859848;103,372807;30
+base;Pacientes internados en Pediatría;447,566667;50,279003;428,794286;466,339047;30
+base;Pacientes internados en Terapia Intensiva Pediátrica;161,566667;14,068020;156,314171;166,819162;30
+base;Pacientes internados en Neonatología;99,066667;11,079441;94,930000;103,203334;30
+base;Pacientes derivados al Hospital de Niños;45,066667;8,513411;41,888064;48,245270;30
+base;Pacientes que esperaron en el SEMET;761,966667;40,558585;746,823542;777,109791;30
+base;Tiempo promedio de espera en el SEMET (días);22,335714;7,134025;19,672124;24,999304;30
+base;% de pacientes que consiguen cama sin espera;18,637855;3,004964;17,515909;19,759801;30
+base;% de utilización de camas en Pediatría;98,132340;0,764636;97,846852;98,417828;30
+base;% de utilización de camas en Terapia Intensiva;85,527619;5,462725;83,488033;87,567205;30
+base;% de utilización de camas en Neonatología;22,700223;3,587883;21,360636;24,039810;30
+base;Longitud promedio de la cola;117,265646;28,213971;106,731559;127,799733;30

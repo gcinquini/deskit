@@ -68,6 +68,16 @@ public class ColaSemet extends Entity {
 		return false;
 	}
 
+	/** Hay pacientes de gravedad 2 a 4 del sector esperando (condición de traslado, D14). */
+	public boolean hayPacientesGravesDelSector(int sector) {
+		for (Paciente p : pacientesEnCola) {
+			if (p.getSectorRequerido() == sector && p.getGravedad() >= 2 && p.getGravedad() <= 4) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public int cantidadPacientesDelSector(int sector) {
 		int n = 0;
 		for (Paciente p : pacientesEnCola) {

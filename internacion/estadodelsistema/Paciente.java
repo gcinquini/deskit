@@ -20,9 +20,9 @@ public class Paciente extends Entity {
 	private int tipoEgreso = Codigos.EGRESO_EN_SISTEMA;
 
 	// D4: atributos que usan las rutinas del MD y que el MD no declara.
+	// AutorizaTraslado (tabla lateral del MD) no se modela: SIMIO no lo usa (D14 cerrada).
 	private double diasInternacion;
 	private double tiempoInicioInternacion = -1;
-	private boolean autorizaTraslado;
 	private boolean pasoPorSemet;
 
 	public Paciente(int orden, int origen) {
@@ -101,14 +101,6 @@ public class Paciente extends Entity {
 
 	public void setTiempoInicioInternacion(double tiempoInicioInternacion) {
 		this.tiempoInicioInternacion = tiempoInicioInternacion;
-	}
-
-	public boolean isAutorizaTraslado() {
-		return autorizaTraslado;
-	}
-
-	public void setAutorizaTraslado(boolean autorizaTraslado) {
-		this.autorizaTraslado = autorizaTraslado;
 	}
 
 	public boolean isPasoPorSemet() {

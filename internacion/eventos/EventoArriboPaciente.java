@@ -38,7 +38,6 @@ public class EventoArriboPaciente extends EventoInternacion {
 		p.setSectorRequerido(lib.sectorRequerido());
 		p.setGravedad(lib.gravedad());
 		p.setDiasInternacion(lib.diasInternacion(p.getGravedad()));
-		p.setAutorizaTraslado(lib.autorizaTraslado()); // se sortea siempre (D23); solo se usa con gravedad 1
 		c.registrarLlegada(t, origen);
 		traza("El MODELO registra el arribo de " + p.descripcion() + ".");
 
@@ -46,11 +45,13 @@ public class EventoArriboPaciente extends EventoInternacion {
 		Sector s = m.sector(p.getSectorRequerido());
 		if (s.hayCamaLibre()) {
 			ingresarEnCama(m, c, eventos, t, p, s, true);
+			revisarCamas(m, c, eventos, t, s); // después de cada ingreso a cama (D14/D15 cerradas, SIMIO)
 		} else if (p.getGravedad() == 5) {
 			derivar(m, c, t, p, s);
 		} else {
 			// [Cola · Incorporar un Paciente · ES] — gravedad 1 a 4 sin cama.
-			finalizarIncorporacion(m, c, eventos, t, p);
+			finalizarIncorporacion(m, c, t, p);
+			revisarCamas(m, c, eventos, t, s); // después de cada incorporación a la cola (D14/D15 cerradas, SIMIO)
 		}
 	}
 }

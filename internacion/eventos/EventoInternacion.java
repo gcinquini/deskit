@@ -89,31 +89,56 @@ public abstract class EventoInternacion extends Evento {
 
 	/**
 	 * [Cola · Finalizar la Incorporación de un Paciente · EP] + [Paciente · inicio de espera · ES].
-	 * Rutina del MD de la Cola SEMET.
+	 * Rutina del MD de la Cola SEMET, sin la regla de traslado: esa regla pasó a
+	 * revisarCamas (D14 cerrada, SIMIO), que el llamador invoca después de incorporar.
 	 * A CONFIRMAR D-EQ5: Paciente · inicio de espera ≡ Cola · Incorporar un Paciente.
 	 */
-	protected static void finalizarIncorporacion(Sanatorio m, ContadoresEstadisticosInternacion c,
-			ListaDeEventos eventos, double t, Paciente p) {
+	protected static void finalizarIncorporacion(Sanatorio m, ContadoresEstadisticosInternacion c, double t,
+			Paciente p) {
 		// [Cola · Fin de Espera · ES]: sin cambio de estado.
 		p.setTiempoInicioEspera(t);
 		p.setLifecyclePhase(Codigos.FASE_EN_ESPERA);
 		p.setPasoPorSemet(true);
 		m.getCola().incorporar(p);
 		c.registrarIngresoACola(t, p.getSectorRequerido()); // A CONFIRMAR D28
-		Sector s = m.sector(p.getSectorRequerido());
-		traza("El MODELO incorpora a " + p.descripcion() + " a la Cola SEMET: " + s.getId()
-				+ " no tiene camas libres.");
+		traza("El MODELO incorpora a " + p.descripcion() + " a la Cola SEMET: "
+				+ Codigos.nombreSector(p.getSectorRequerido()) + " no tiene camas libres.");
+		// [Cola · Inicio de Espera · ES]: sin cambio de estado.
+	}
 
-		// Regla del MD: "¿gravedad 2–4 y hay un paciente de gravedad 1 internado en su sector?"
-		if (p.getGravedad() >= 2 && p.getGravedad() <= 4) {
-			Paciente q = s.buscarTrasladable(); // A CONFIRMAR D14
-			if (q != null) {
-				trasladar(c, t, q, s);
-				// MD: "Programar Finaliza la Remoción de un Paciente en t" -> se ejecuta ahora (D13).
-				finalizarRemocion(m, c, eventos, t, s);
+	/**
+	 * D14 y D15 (cerradas, fuente SIMIO): revisión de camas de un sector. Se llama
+	 * después de cada alta, de cada ingreso a cama y de cada incorporación a la cola.
+	 * <ul>
+	 * <li>Si hay cama libre y pacientes del sector en la cola, remueve al de mayor
+	 * gravedad (a igual gravedad, al de menor orden) y lo interna.</li>
+	 * <li>Si no hay camas libres y hay pacientes de gravedad 2 a 4 del sector
+	 * esperando, traslada al internado de gravedad 1 con menor orden.</li>
+	 * </ul>
+	 * Después de cada acción vuelve a revisar. La vuelta del bucle tras una remoción
+	 * es la revisión "después de cada ingreso a cama" para los ingresos desde la
+	 * cola. Termina porque cada acción quita un paciente de la cola o un internado
+	 * de gravedad 1.
+	 */
+	protected static void revisarCamas(Sanatorio m, ContadoresEstadisticosInternacion c, ListaDeEventos eventos,
+			double t, Sector s) {
+		while (true) {
+			if (s.hayCamaLibre()) {
+				if (!m.getCola().hayPacientesDelSector(s.getCodigo())) {
+					return;
+				}
+				finalizarRemocion(m, c, eventos, t, s); // remueve e interna: se vuelve a revisar
+			} else {
+				if (!m.getCola().hayPacientesGravesDelSector(s.getCodigo())) {
+					return;
+				}
+				Paciente q = s.buscarTrasladable();
+				if (q == null) {
+					return;
+				}
+				trasladar(c, t, q, s); // libera una cama: se vuelve a revisar
 			}
 		}
-		// [Cola · Inicio de Espera · ES]: sin cambio de estado.
 	}
 
 	/** [Sector · Comienza traslado paciente · ES] + [Sector · Finaliza traslado paciente · EP]. */
@@ -129,14 +154,15 @@ public abstract class EventoInternacion extends Evento {
 
 	/**
 	 * [Cola · Remueve un Paciente · ES] + [Cola · Finaliza la Remoción de un Paciente · EP].
-	 * Rutina del MD de la Cola SEMET.
+	 * Rutina del MD de la Cola SEMET. Solo la invoca revisarCamas (D15 cerrada, SIMIO).
+	 * Se ejecuta en el mismo instante, sin agendar un evento con salto 0 (D13).
 	 */
 	protected static void finalizarRemocion(Sanatorio m, ContadoresEstadisticosInternacion c, ListaDeEventos eventos,
 			double t, Sector s) {
 		// [Cola · Fin de Espera · ES]: sin cambio de estado.
 		Paciente p = m.getCola().removerPrioritario(s.getCodigo());
 		if (p == null) {
-			return; // no debería ocurrir: quien llama ya comprobó que hay pacientes del sector
+			throw new IllegalStateException("Remoción sin pacientes de " + s.getId() + " en la cola");
 		}
 		p.setTiempoFinEspera(t);
 		double espera = t - p.getTiempoInicioEspera(); // "Tiempo de espera = t − Tiempo de inicio de espera"

@@ -254,7 +254,7 @@ Ingresar al sistema (registrar arribo, origen, sector requerido y gravedad) → 
 | TieneCama | 0 = todavía no tiene cama; 1 = cama asignada |
 | EnEspera | 0 = no está esperando; 1 = espera una cama en SEMET |
 | TipoEgreso | 0 = sigue en el sistema; 1 = alta; 2 = traslado; 3 = derivación al hospital |
-| AutorizaTraslado | 1 = tiene autorización para trasladarse; 0 = no |
+| AutorizaTraslado | 1 = tiene autorización para trasladarse; 0 = no. *No se modela: SIMIO no lo usa (D14, §6)* |
 
 ### 4.2 Eventos primarios
 
@@ -358,6 +358,15 @@ Otras notas de la base:
 
 - 2026-11-28 — **D18:** el SEMET se modela solo como cola, sin puestos de atención. No se usan los "2 puestos de atención SEMET" de la base de datos. — Confirmado con la implementación SIMIO; el MC trata al SEMET como una cola. — Diseño del modelo.
 - 2026-11-28 — **D30:** % de pacientes que consiguen cama sin espera = ingresos directos a cama / todas las llegadas × 100. El denominador incluye a los derivados al Hospital de Niños. — Confirmado con la implementación SIMIO. — Análisis del enunciado.
+- 2026-11-28 — **D19:** estado inicial vacío, sin pacientes internados ni en cola en t = 0. — Confirmado con la implementación SIMIO; la base no tiene pacientes anteriores al 01/07. — Análisis del enunciado.
+- 2026-11-28 — **Horizonte:** 365 días (`Parametros.HORIZONTE_DIAS`). — Confirmado con la implementación SIMIO. — Implementación.
+- 2026-11-28 — **Calentamiento:** 0 días (`Parametros.CALENTAMIENTO_DIAS`). — Confirmado con la implementación SIMIO. — Implementación.
+- 2026-11-28 — **D14 y D15: regla de revisión de camas.** Un procedimiento `revisarCamas(sector)` se ejecuta después de cada alta, de cada ingreso a cama y de cada incorporación a la Cola SEMET, y repite la revisión después de cada acción:
+  - si hay cama libre y pacientes del sector en la cola, remueve al de mayor gravedad (a igual gravedad, al de menor orden de llegada) y lo interna;
+  - si no hay camas libres y hay pacientes de gravedad 2 a 4 del sector esperando, traslada al internado de gravedad 1 con menor orden de llegada.
+
+  No hay autorización de traslado: se eliminaron `AutorizaTraslado` y `P_AUTORIZA_TRASLADO`. Esta regla reemplaza la evaluación del traslado dentro de "Finalizar la Incorporación" del MD y define que la remoción tras un alta la dispara la revisión. — Fuente: implementación SIMIO (proceso `revisarCamas`). — Diseño del modelo.
+- 2026-11-28 — **Tiempo entre arribos:** exponencial por origen, con las medias de SIMIO en horas: guardia 17,43 h, consultorio 31,18 h y derivación 41,24 h. En DESKit se usan en días (÷ 24): 0,72625, 1,29917 y 1,71833 días. — Fuente: implementación SIMIO. — Análisis del enunciado.
 
 ---
 
@@ -365,7 +374,7 @@ Otras notas de la base:
 
 ### 7.1 Distribuciones y valores
 
-- **Tiempo entre arribos:** no hay distribución definida. El MC lo pide *según origen*; el informe SIMIO usa tres Source con "la distribución correspondiente", sin indicarla. Falta ajustarla a partir del set de ajuste y decidir si se modela el horario 08–18 de consultorios.
+- **Horario de consultorios (08–18):** las medias de SIMIO (§6) no lo modelan. Falta decidir si se incorpora.
 - **Asignación de sector:** no hay distribución ni proporciones definidas. Falta definir si depende del origen.
 - **Probabilidad de gravedad:** falta decidir qué valores usar (pesos de generación 30/30/20/15/5, proporciones observadas en los 321 o proporciones del set de ajuste) y si es global o por sector.
 - **Tiempo de internación:** falta definir si es determinístico (1/5/10/20/30 días) o aleatorio. También si depende solo de la gravedad (criterios de la base y SIMIO) o también del sector (informe, etapa 2).
@@ -374,9 +383,8 @@ Otras notas de la base:
 
 ### 7.2 Reglas del modelo no especificadas
 
-- **Traslado:** falta saber a qué paciente de gravedad 1 se traslada si hay varios internados en el sector, y cómo se determina `AutorizaTraslado` ("con autorización médica").
 - **Representación de los pacientes internados por sector:** la Cama está excluida, pero la rutina de remoción usa "la cama liberada" y la del traslado necesita encontrar a un paciente de gravedad 1 internado. Ningún sector del MD tiene un atributo que guarde a sus pacientes internados.
-- **Rutinas faltantes:** Paciente (Inicio entrada, Fin entrada, Fin de internación) y Sectores (Finaliza ingreso, egreso, traslado y derivación). Tampoco está definido quién programa "Finaliza la Remoción" cuando la cama se libera por un alta: en el MD solo lo hace el traslado.
+- **Rutinas faltantes en el MD:** Paciente (Inicio entrada, Fin entrada, Fin de internación) y Sectores (Finaliza ingreso, egreso, traslado y derivación). Hay que escribirlas en el MD; la implementación DESKit está en `docs/diseno-deskit.md` §3, con la regla de revisión de camas de §6.
 - **Equivalencias entre eventos** de distintas entidades: no están declaradas.
 - **Escenarios experimentales:** el objetivo habla de "distintas alternativas de gestión y cambios en la disponibilidad de recursos", pero no los enumera. Tampoco están definidos los niveles de los factores (camas por sector).
 
@@ -389,8 +397,6 @@ Otras notas de la base:
 
 ### 7.4 Corrida y experimentación
 
-- Condición de fin (tiempo o cantidad) y su valor, es decir, el horizonte.
-- Estado inicial (vacío u ocupado) y período de calentamiento.
 - Cantidad de réplicas, manejo de semillas y cálculo de intervalos de confianza.
 - Procedimiento de validación con el set de octubre: qué métricas se comparan y cómo.
 
@@ -410,6 +416,6 @@ Otras notas de la base:
   - `tipo de egreso` es String, pero la tabla lateral lo codifica como entero 0–3, y la rutina del HN usa "Derivado".
   - `origen` es Integer, pero la observación dice "nombre del lugar".
   - Faltan atributos que las rutinas usan: días o tiempo de internación, tiempo de inicio de internación y tiempo de espera.
-  - Faltan los estados de la tabla lateral: destino, tieneCama, enEspera y autorizaTraslado.
+  - Faltan los estados de la tabla lateral: destino, tieneCama y enEspera. AutorizaTraslado no se modela (D14, §6).
 - La derivación aparece dos veces: como actividad "Derivar al Hospital de Niños" en cada sector y como actividad "Recibir paciente" en el HN. El informe, en cambio, la describe como inmediata y sin modelar la capacidad del HN.
 - Sector (superclase) e Incubadora aparecen en la estructura del MC, pero no se evalúan en el alcance.

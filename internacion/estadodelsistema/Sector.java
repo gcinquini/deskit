@@ -87,17 +87,17 @@ public class Sector extends Entity {
 	}
 
 	/**
-	 * Paciente de gravedad 1 autorizado a trasladarse.
-	 * A CONFIRMAR D14: si hay varios, el de internación más antigua (el primero de
-	 * la lista, que está en orden de ingreso).
+	 * D14 (cerrada, SIMIO): internado de gravedad 1 con menor orden de llegada, o
+	 * null si no hay ninguno.
 	 */
 	public Paciente buscarTrasladable() {
+		Paciente elegido = null;
 		for (Paciente p : internados) {
-			if (p.getGravedad() == 1 && p.isAutorizaTraslado()) {
-				return p;
+			if (p.getGravedad() == 1 && (elegido == null || p.getOrden() < elegido.getOrden())) {
+				elegido = p;
 			}
 		}
-		return null;
+		return elegido;
 	}
 
 	/** Función del MD: valor instantáneo, se usa en la traza. La salida del MC está ponderada en el tiempo (D31). */
