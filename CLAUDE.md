@@ -409,7 +409,9 @@ Otras notas de la base:
 
 - Cantidad de réplicas, manejo de semillas y cálculo de intervalos de confianza.
 - Procedimiento de validación con el set de octubre: qué métricas se comparan y cómo. En la validación también se revisan `P_SECTOR` y `P_GRAVEDAD`, que vienen de SIMIO y difieren de la base (§6). Se usa la planilla `Pacientes_Internacion_Pediatrica_TP.xlsx`, que todavía no se usó.
-- **Comparación DESKit–SIMIO de la espera:** con los mismos parámetros, DESKit da 13,49 días (323,7 h), con un IC 95 % de 294,5 a 352,9 h en 30 réplicas. SIMIO da 277,62 h, por debajo del intervalo. Falta saber de cuántas réplicas sale el valor de SIMIO y compararlo con su propio intervalo.
+- **Comparación DESKit–SIMIO** (`internacion.experimentos.ComparacionConSimio`): indica si cada valor de SIMIO cae entre P2,5 y P97,5 de las réplicas de DESKit. Hoy solo tiene cargada la espera de SIMIO, 277,62 h, que cae dentro del rango de DESKit (216,3 a 462,6 h) pero por debajo del IC 95 % de la media de DESKit (294,5 a 352,9 h).
+  - Si el valor de SIMIO sale de una sola corrida, la comparación que vale es la de los percentiles. Si sale de varias réplicas, vale la del IC. Falta saber cuál es el caso.
+  - También falta cargar las otras 10 salidas de SIMIO.
 
 ### 7.5 Implementación en DESKit
 

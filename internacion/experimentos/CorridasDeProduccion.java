@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
@@ -27,6 +28,14 @@ import internacion.componentespropios.Parametros;
  * la librería y la FEL. Las mismas semillas por réplica se usan en todos los
  * escenarios (números aleatorios comunes, D23).
  *
+ * Por salida informa dos cosas distintas:
+ * <ul>
+ * <li>el IC 95 % de la media (t de Student), para comparar medias;</li>
+ * <li>el mínimo, el máximo y los percentiles 2,5 % y 97,5 % de las réplicas,
+ * que describen cuánto varía una réplica individual (los usa
+ * ComparacionConSimio).</li>
+ * </ul>
+ *
  * Ejecutar desde la raíz del repositorio (configuracion.xml es una ruta relativa).
  */
 public final class CorridasDeProduccion {
@@ -35,40 +44,120 @@ public final class CorridasDeProduccion {
 	}
 
 	/** Escenarios. Hoy solo el base; los demás no están definidos (el objetivo no los enumera). */
-	private static final String[] NOMBRES_ESCENARIOS = { "base" };
-	private static final int[][] CAMAS_ESCENARIOS = { { 12, 4, 10 } }; // PED estimado en la base, TIP y NEO reales
+	static final String[] NOMBRES_ESCENARIOS = { "base" };
+	static final int[][] CAMAS_ESCENARIOS = { { 12, 4, 10 } }; // PED estimado en la base, TIP y NEO reales
 
 	private static final Locale LOCALE_CSV = Locale.forLanguageTag("es-AR"); // coma decimal, para Excel
 	private static final Path CARPETA_RESULTADOS = Paths.get("resultados");
 
 	public static void main(String[] args) throws IOException {
-		Parametros.SECUENCIA_GRAVEDAD_PRUEBA = null; // en producción la gravedad siempre se sortea
 		RegistroDeReplicas.limpiar();
-		PrintStream original = System.out;
-		PrintStream sumidero = new PrintStream(OutputStream.nullOutputStream());
-
+		PrintStream out = System.out;
 		for (int e = 0; e < NOMBRES_ESCENARIOS.length; e++) {
-			Parametros.CAMAS = CAMAS_ESCENARIOS[e].clone();
-			Parametros.escenarioActual = NOMBRES_ESCENARIOS[e];
-			original.println("Escenario " + Parametros.escenarioActual + ": " + Parametros.REPLICAS
-					+ " réplicas de " + Parametros.HORIZONTE_DIAS + " días...");
-			for (int r = 0; r < Parametros.REPLICAS; r++) {
-				Parametros.replicaActual = r;
-				Parametros.TRAZA = false;
-				System.setOut(sumidero); // la traza de des/ no se puede apagar
-				try {
-					ProgramaPrincipal.main(new String[0]);
-				} finally {
-					System.setOut(original);
-				}
-			}
-			resumir(Parametros.escenarioActual, original);
+			List<RegistroDeReplicas.Resultado> lista = correrEscenario(NOMBRES_ESCENARIOS[e], CAMAS_ESCENARIOS[e], out);
+			imprimirResumen(NOMBRES_ESCENARIOS[e], lista, out);
 		}
-		exportarCsv(original);
+		exportarCsv(out);
 	}
 
-	private static void resumir(String escenario, PrintStream out) {
-		List<RegistroDeReplicas.Resultado> lista = RegistroDeReplicas.resultadosDe(escenario);
+	/**
+	 * Corre las REPLICAS de un escenario con la traza silenciada y devuelve sus
+	 * resultados. Los registra en RegistroDeReplicas, que no se limpia acá.
+	 */
+	static List<RegistroDeReplicas.Resultado> correrEscenario(String nombre, int[] camas, PrintStream out) {
+		Parametros.SECUENCIA_GRAVEDAD_PRUEBA = null; // en producción la gravedad siempre se sortea
+		Parametros.CAMAS = camas.clone();
+		Parametros.escenarioActual = nombre;
+		out.println("Escenario " + nombre + ": " + Parametros.REPLICAS + " réplicas de " + Parametros.HORIZONTE_DIAS
+				+ " días...");
+		PrintStream original = System.out;
+		PrintStream sumidero = new PrintStream(OutputStream.nullOutputStream());
+		for (int r = 0; r < Parametros.REPLICAS; r++) {
+			Parametros.replicaActual = r;
+			Parametros.TRAZA = false;
+			System.setOut(sumidero); // la traza de des/ no se puede apagar
+			try {
+				ProgramaPrincipal.main(new String[0]);
+			} finally {
+				System.setOut(original);
+			}
+		}
+		return RegistroDeReplicas.resultadosDe(nombre);
+	}
+
+	/** Estadísticos de una salida sobre las réplicas de un escenario. Ignoran los NaN (réplicas sin datos). */
+	static final class Resumen {
+		final int n;
+		final double media;
+		final double desvio;
+		final double icInf; // IC 95 % de la media
+		final double icSup;
+		final double minimo;
+		final double maximo;
+		final double p025; // percentil 2,5 % de las réplicas
+		final double p975; // percentil 97,5 % de las réplicas
+
+		private Resumen(double[] ordenados) {
+			n = ordenados.length;
+			if (n == 0) {
+				media = desvio = icInf = icSup = minimo = maximo = p025 = p975 = Double.NaN;
+				return;
+			}
+			double suma = 0.0;
+			for (double x : ordenados) {
+				suma += x;
+			}
+			media = suma / n;
+			double sc = 0.0;
+			for (double x : ordenados) {
+				sc += (x - media) * (x - media);
+			}
+			desvio = n > 1 ? Math.sqrt(sc / (n - 1)) : Double.NaN;
+			double semiancho = n > 1 ? tStudent975(n - 1) * desvio / Math.sqrt(n) : Double.NaN;
+			icInf = media - semiancho;
+			icSup = media + semiancho;
+			minimo = ordenados[0];
+			maximo = ordenados[n - 1];
+			p025 = percentil(ordenados, 0.025);
+			p975 = percentil(ordenados, 0.975);
+		}
+	}
+
+	static Resumen resumir(List<RegistroDeReplicas.Resultado> lista, int salida) {
+		double[] valores = new double[lista.size()];
+		int n = 0;
+		for (RegistroDeReplicas.Resultado r : lista) {
+			double x = r.salidas[salida];
+			if (!Double.isNaN(x)) {
+				valores[n++] = x;
+			}
+		}
+		double[] ordenados = Arrays.copyOf(valores, n);
+		Arrays.sort(ordenados);
+		return new Resumen(ordenados);
+	}
+
+	/**
+	 * Percentil p (entre 0 y 1) de valores ya ordenados, con interpolación lineal
+	 * entre estadísticos de orden en la posición (n − 1)·p. Es el método 7 de
+	 * Hyndman y Fan, el mismo de PERCENTIL.INC de Excel, así que la cuenta se puede
+	 * repetir en la planilla. Con 30 réplicas, P2,5 queda entre el 1.º y el 2.º
+	 * valor y P97,5 entre el 29.º y el 30.º.
+	 */
+	static double percentil(double[] ordenados, double p) {
+		int n = ordenados.length;
+		if (n == 0) {
+			return Double.NaN;
+		}
+		double h = (n - 1) * p;
+		int i = (int) Math.floor(h);
+		if (i >= n - 1) {
+			return ordenados[n - 1];
+		}
+		return ordenados[i] + (h - i) * (ordenados[i + 1] - ordenados[i]);
+	}
+
+	private static void imprimirResumen(String escenario, List<RegistroDeReplicas.Resultado> lista, PrintStream out) {
 		int fallas = 0;
 		for (RegistroDeReplicas.Resultado r : lista) {
 			if (!r.balancesOk) {
@@ -78,39 +167,14 @@ public final class CorridasDeProduccion {
 		out.println();
 		out.println("Resumen del escenario " + escenario + " (" + lista.size() + " réplicas; réplicas con algún balance fallido: "
 				+ fallas + ")");
-		out.printf("%-58s %12s %12s %27s %4s%n", "Salida", "Media", "Desvío", "IC 95 %", "n");
+		out.printf("%-52s %10s %10s %24s %10s %10s %10s %10s %4s%n", "Salida", "Media", "Desvío", "IC 95 % de la media",
+				"Mínimo", "Máximo", "P2,5", "P97,5", "n");
 		for (int i = 0; i < RegistroDeReplicas.CANTIDAD_SALIDAS; i++) {
-			double[] est = estadisticos(lista, i);
-			out.printf("%-58s %12.4f %12.4f [%12.4f, %12.4f] %4d%n", RegistroDeReplicas.NOMBRES_SALIDAS[i], est[0],
-					est[1], est[2], est[3], (int) est[4]);
+			Resumen r = resumir(lista, i);
+			out.printf("%-52s %10.4f %10.4f [%10.4f, %10.4f] %10.4f %10.4f %10.4f %10.4f %4d%n",
+					RegistroDeReplicas.NOMBRES_SALIDAS[i], r.media, r.desvio, r.icInf, r.icSup, r.minimo, r.maximo, r.p025,
+					r.p975, r.n);
 		}
-	}
-
-	/** {media, desvío, límite inferior, límite superior, n}. Ignora los NaN (réplicas sin datos). */
-	private static double[] estadisticos(List<RegistroDeReplicas.Resultado> lista, int salida) {
-		int n = 0;
-		double suma = 0.0;
-		for (RegistroDeReplicas.Resultado r : lista) {
-			double x = r.salidas[salida];
-			if (!Double.isNaN(x)) {
-				suma += x;
-				n++;
-			}
-		}
-		if (n == 0) {
-			return new double[] { Double.NaN, Double.NaN, Double.NaN, Double.NaN, 0 };
-		}
-		double media = suma / n;
-		double sc = 0.0;
-		for (RegistroDeReplicas.Resultado r : lista) {
-			double x = r.salidas[salida];
-			if (!Double.isNaN(x)) {
-				sc += (x - media) * (x - media);
-			}
-		}
-		double desvio = n > 1 ? Math.sqrt(sc / (n - 1)) : Double.NaN;
-		double semiancho = n > 1 ? tStudent975(n - 1) * desvio / Math.sqrt(n) : Double.NaN;
-		return new double[] { media, desvio, media - semiancho, media + semiancho, n };
 	}
 
 	/**
@@ -161,15 +225,17 @@ public final class CorridasDeProduccion {
 			}
 		}
 
+		// Las columnas nuevas van después de n, para no mover las que ya existían.
 		Path resumen = CARPETA_RESULTADOS.resolve("resumen.csv");
 		try (PrintWriter w = new PrintWriter(Files.newBufferedWriter(resumen, StandardCharsets.UTF_8))) {
-			w.println("escenario;salida;media;desvio;ic95_inf;ic95_sup;n");
+			w.println("escenario;salida;media;desvio;ic95_inf;ic95_sup;n;minimo;maximo;p2_5;p97_5");
 			for (String escenario : NOMBRES_ESCENARIOS) {
 				List<RegistroDeReplicas.Resultado> lista = RegistroDeReplicas.resultadosDe(escenario);
 				for (int i = 0; i < RegistroDeReplicas.CANTIDAD_SALIDAS; i++) {
-					double[] est = estadisticos(lista, i);
-					w.println(String.format(LOCALE_CSV, "%s;%s;%.6f;%.6f;%.6f;%.6f;%d", escenario,
-							RegistroDeReplicas.NOMBRES_SALIDAS[i], est[0], est[1], est[2], est[3], (int) est[4]));
+					Resumen r = resumir(lista, i);
+					w.println(String.format(LOCALE_CSV, "%s;%s;%.6f;%.6f;%.6f;%.6f;%d;%.6f;%.6f;%.6f;%.6f", escenario,
+							RegistroDeReplicas.NOMBRES_SALIDAS[i], r.media, r.desvio, r.icInf, r.icSup, r.n, r.minimo,
+							r.maximo, r.p025, r.p975));
 				}
 			}
 		}

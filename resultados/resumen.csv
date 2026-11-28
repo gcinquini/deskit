@@ -1,12 +1,12 @@
-escenario;salida;media;desvio;ic95_inf;ic95_sup;n
-base;Pacientes internados en Pediatría;409,300000;14,307341;403,958151;414,641849;30
-base;Pacientes internados en Terapia Intensiva Pediátrica;92,066667;9,490225;88,523356;95,609977;30
-base;Pacientes internados en Neonatología;192,133333;11,400948;187,876627;196,390039;30
-base;Pacientes derivados al Hospital de Niños;139,366667;9,596994;135,783492;142,949841;30
-base;Pacientes que esperaron en el SEMET;559,000000;30,170778;547,735311;570,264689;30
-base;Tiempo promedio de espera en el SEMET (días);13,488228;3,255649;12,272685;14,703770;30
-base;% de pacientes que consiguen cama sin espera;29,584227;2,588064;28,617937;30,550518;30
-base;% de utilización de camas en Pediatría;93,478766;1,733668;92,831476;94,126056;30
-base;% de utilización de camas en Terapia Intensiva;98,876707;0,694426;98,617433;99,135981;30
-base;% de utilización de camas en Neonatología;65,291384;4,319120;63,678779;66,903989;30
-base;Longitud promedio de la cola;79,852382;13,028668;74,987943;84,716820;30
+escenario;salida;media;desvio;ic95_inf;ic95_sup;n;minimo;maximo;p2_5;p97_5
+base;Pacientes internados en Pediatría;409,300000;14,307341;403,958151;414,641849;30;383,000000;437,000000;384,450000;432,650000
+base;Pacientes internados en Terapia Intensiva Pediátrica;92,066667;9,490225;88,523356;95,609977;30;77,000000;118,000000;80,625000;109,300000
+base;Pacientes internados en Neonatología;192,133333;11,400948;187,876627;196,390039;30;171,000000;214,000000;172,450000;211,100000
+base;Pacientes derivados al Hospital de Niños;139,366667;9,596994;135,783492;142,949841;30;115,000000;157,000000;119,350000;154,825000
+base;Pacientes que esperaron en el SEMET;559,000000;30,170778;547,735311;570,264689;30;487,000000;609,000000;488,450000;605,375000
+base;Tiempo promedio de espera en el SEMET (días);13,488228;3,255649;12,272685;14,703770;30;8,819389;19,510889;9,012815;19,275088
+base;% de pacientes que consiguen cama sin espera;29,584227;2,588064;28,617937;30,550518;30;25,420376;36,148301;25,589698;34,479244
+base;% de utilización de camas en Pediatría;93,478766;1,733668;92,831476;94,126056;30;88,783549;96,196164;90,038573;95,952586
+base;% de utilización de camas en Terapia Intensiva;98,876707;0,694426;98,617433;99,135981;30;96,667004;99,714567;97,394306;99,696271
+base;% de utilización de camas en Neonatología;65,291384;4,319120;63,678779;66,903989;30;56,534991;72,261495;56,720646;71,428265
+base;Longitud promedio de la cola;79,852382;13,028668;74,987943;84,716820;30;49,245788;97,291561;51,862594;96,143842

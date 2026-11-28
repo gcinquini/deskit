@@ -36,6 +36,7 @@ internacion/
 │   └── GeneradorDeReportesInternacion.java     extends GeneradorDeReportes
 └── experimentos/
     ├── CorridasDeProduccion.java   main propio: escenarios × réplicas
+    ├── ComparacionConSimio.java    main: ¿cada valor de SIMIO cae entre P2,5 y P97,5 de DESKit?
     ├── PruebaDeterministica.java   main de verificación: arribos constantes, una gravedad, 1 cama por sector
     └── RegistroDeReplicas.java     acumula las salidas de cada réplica
 ```
@@ -518,8 +519,16 @@ CorridasDeProduccion.main():
             ProgramaPrincipal.main(new String[0])     // relee el XML, crea todo de nuevo, corre y reporta
             restaurar System.out
         para cada salida: media, desvío s, IC 95 % = media ± t(0,975; n−1) · s / √n
+                          mínimo, máximo, P2,5 y P97,5 de las réplicas
         imprimir la tabla y exportar un CSV para el informe
 ```
+
+- **Dos medidas distintas por salida.** El IC 95 % es de la **media** y sirve para comparar medias. El mínimo, el máximo y los percentiles describen cuánto varía **una réplica**.
+- **Cálculo de los percentiles:** interpolación lineal en la posición (n − 1)·p, el método 7 de Hyndman y Fan. Es el mismo que usa PERCENTIL.INC de Excel. Con 30 réplicas, P2,5 queda entre el 1.º y el 2.º valor ordenado y P97,5 entre el 29.º y el 30.º.
+- **`resumen.csv`** agrega las columnas `minimo;maximo;p2_5;p97_5` después de `n`, así que las columnas que ya existían no se mueven.
+- **`ComparacionConSimio`** corre las mismas réplicas (mismas semillas) y, para cada salida con valor de SIMIO, indica si ese valor cae dentro de [P2,5; P97,5] de DESKit, extremos incluidos.
+  - Los valores de SIMIO se cargan en `VALORES_SIMIO_BASE`, en las unidades de DESKit; una salida sin dato se deja en NaN.
+  - Este rango sirve para un resultado de SIMIO de **una sola corrida**. Si el valor de SIMIO es la media de varias réplicas, corresponde compararlo con el IC de la media.
 
 - Cada llamada a `main` crea de nuevo el configurador, el modelo, los contadores, la librería y la FEL, porque `crearComponentesDependientes()` reasigna los campos estáticos. Nuestras clases no guardan estado estático entre corridas, salvo `Parametros` y `RegistroDeReplicas`, que lo guardan a propósito.
 - `GeneradorDeReportesInternacion.run` imprime las 11 salidas y además las guarda en `RegistroDeReplicas` con la etiqueta `(escenarioActual, replicaActual)`.
@@ -583,7 +592,7 @@ Cuando el equipo confirme una decisión, pasa a "Decisiones cerradas" en `CLAUDE
 
 - Decidir si se modela el horario de los consultorios (las medias de SIMIO no lo hacen).
 - Justificar en el informe la cantidad de réplicas (30) con algún criterio de precisión. El horizonte (365) y el calentamiento (0) ya están cerrados.
-- Comparar la espera promedio de DESKit (323,7 h, IC 95 % de 294,5 a 352,9 h) con la de SIMIO (277,62 h), sabiendo de cuántas réplicas sale el valor de SIMIO.
+- Comparar la espera promedio con SIMIO (277,62 h) según de cuántas réplicas salga ese valor. DESKit da una media de 323,7 h, con un IC 95 % de 294,5 a 352,9 h y P2,5–P97,5 de 216,3 a 462,6 h. Completar `ComparacionConSimio.VALORES_SIMIO_BASE` con las demás salidas de SIMIO.
 - Revisar en la validación `P_SECTOR` y `P_GRAVEDAD` contra la base (§5.2).
 - Definir los escenarios experimentales. El objetivo habla de "alternativas de gestión y cambios en la disponibilidad de recursos". Un candidato sería permitir que un paciente de gravedad 5 sin cama desplace a uno de gravedad 1 en lugar de ser derivado, pero no figura en el MC.
 - Definir el procedimiento de validación con el set de octubre (79 pacientes) y la ocupación real de NEO y TIP.
