@@ -12,7 +12,7 @@ Contexto de trabajo para este repositorio. **Regla principal: no inventar distri
 
 **Objetivo de estudio (MC, textual):** "Analizar cómo mejorar la utilización de las camas disponibles en los sectores de Pediatría, Terapia Intensiva Pediátrica y Neonatología, con el objetivo de atender a la mayor cantidad posible de pacientes dentro del sanatorio y reducir las derivaciones al Hospital de Niños."
 
-**Este repo:** contiene la implementación DESKit. SIMIO se trabaja aparte. El diseño propuesto de la implementación (clases, mapeo de eventos, rutinas, contadores, `Parametros` y decisiones D1–D31) está en [docs/diseno-deskit.md](docs/diseno-deskit.md). Sus decisiones son propuestas hasta que el equipo las pase a "Decisiones cerradas".
+**Este repo:** contiene la implementación DESKit. SIMIO se trabaja aparte. El diseño propuesto de la implementación (clases, mapeo de eventos, rutinas, contadores, `Parametros` y decisiones D1–D31) está en [docs/diseno-deskit.md](docs/diseno-deskit.md). Sus decisiones son propuestas hasta que el equipo las pase a "Decisiones cerradas". Las secciones del informe sobre la implementación y la verificación en DESKit están en [docs/informe-deskit.md](docs/informe-deskit.md); lo que falta figura ahí como [PENDIENTE].
 
 ### Documentos fuente
 

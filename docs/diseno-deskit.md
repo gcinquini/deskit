@@ -38,6 +38,7 @@ internacion/
     ├── CorridasDeProduccion.java   main propio: escenarios × réplicas
     ├── ComparacionConSimio.java    main: ¿cada valor de SIMIO cae entre P2,5 y P97,5 de DESKit?
     ├── PruebaDeterministica.java   main de verificación: arribos constantes, una gravedad, 1 cama por sector
+    ├── PruebaIndependenciaSemilla.java  main de verificación: 3 juegos de semillas, IC de Welch de la diferencia
     └── RegistroDeReplicas.java     acumula las salidas de cada réplica
 ```
 
