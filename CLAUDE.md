@@ -409,9 +409,12 @@ Otras notas de la base:
 
 - Cantidad de réplicas, manejo de semillas y cálculo de intervalos de confianza.
 - Procedimiento de validación con el set de octubre: qué métricas se comparan y cómo. En la validación también se revisan `P_SECTOR` y `P_GRAVEDAD`, que vienen de SIMIO y difieren de la base (§6). Se usa la planilla `Pacientes_Internacion_Pediatrica_TP.xlsx`, que todavía no se usó.
-- **Comparación DESKit–SIMIO** (`internacion.experimentos.ComparacionConSimio`): indica si cada valor de SIMIO cae entre P2,5 y P97,5 de las réplicas de DESKit. Hoy solo tiene cargada la espera de SIMIO, 277,62 h, que cae dentro del rango de DESKit (216,3 a 462,6 h) pero por debajo del IC 95 % de la media de DESKit (294,5 a 352,9 h).
-  - Si el valor de SIMIO sale de una sola corrida, la comparación que vale es la de los percentiles. Si sale de varias réplicas, vale la del IC. Falta saber cuál es el caso.
-  - También falta cargar las otras 10 salidas de SIMIO.
+- **Comparación DESKit–SIMIO** (`internacion.experimentos.ComparacionConSimio`): indica si cada valor de SIMIO cae entre P2,5 y P97,5 de las 30 réplicas de DESKit. Los valores de SIMIO son de 1 corrida interactiva de 365 días, así que se comparan con los percentiles y no con el IC de la media. Resultado (2026-11-28): **10 de 13 dentro**. Quedan 3 fuera:
+  - internados en PED: 380, por debajo de P2,5 = 384,45 y también del mínimo de DESKit, 383;
+  - derivados: 117, por debajo de P2,5 = 119,35;
+  - utilización de TIP: 99,84 %, por encima de P97,5 = 99,70 % y también del máximo de DESKit, 99,71 %.
+
+  Esa corrida de SIMIO tuvo 965 llegadas, un 3,1 % menos que las 995,95 esperadas. DESKit promedia 991,5, con un IC que contiene al esperado. Menos llegadas empujan hacia abajo a los internados en PED y a los derivados, pero no explican que la utilización de TIP sea mayor. Falta revisar eso y correr réplicas en SIMIO.
 
 ### 7.5 Implementación en DESKit
 

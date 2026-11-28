@@ -381,6 +381,7 @@ Las salidas 8 a 11 son las ponderadas en el tiempo. Aplican la fórmula de la fu
 ### 4.3 Auxiliares (no son salidas del MC; sirven para verificar)
 
 - `llegadasPorOrigen[3]`, `altas[s]`, `traslados[s]`, `derivadosPorSector[s]` e `ingresosAColaPorSector[s]`.
+- Dos de estos se guardan por réplica en `RegistroDeReplicas`, después de las 11 salidas, para compararlos con SIMIO: **traslados totales** (Σ `traslados[s]`) y **llegadas totales** (`llegadas`). Por eso aparecen en `replicas.csv` y en `resumen.csv`.
 - `maxCola`.
 - `ultimasOcupadas[s]` y `ultimoLargoCola`: los últimos valores que recibió `actualizarAreas`, es decir, el estado en H.
 - `tUltimo` y `alcanzoHorizonte()`, que devuelve `tUltimo ≥ HORIZONTE_DIAS ? 1 : 0`.
@@ -527,7 +528,8 @@ CorridasDeProduccion.main():
 - **Cálculo de los percentiles:** interpolación lineal en la posición (n − 1)·p, el método 7 de Hyndman y Fan. Es el mismo que usa PERCENTIL.INC de Excel. Con 30 réplicas, P2,5 queda entre el 1.º y el 2.º valor ordenado y P97,5 entre el 29.º y el 30.º.
 - **`resumen.csv`** agrega las columnas `minimo;maximo;p2_5;p97_5` después de `n`, así que las columnas que ya existían no se mueven.
 - **`ComparacionConSimio`** corre las mismas réplicas (mismas semillas) y, para cada salida con valor de SIMIO, indica si ese valor cae dentro de [P2,5; P97,5] de DESKit, extremos incluidos.
-  - Los valores de SIMIO se cargan en `VALORES_SIMIO_BASE`, en las unidades de DESKit; una salida sin dato se deja en NaN.
+  - Los valores de SIMIO se cargan en `VALORES_SIMIO_BASE`, en las unidades de DESKit; una salida sin dato se deja en NaN. Hoy tiene los 13 valores de 1 corrida interactiva de SIMIO de 365 días.
+  - También calcula las llegadas esperadas en la ventana, T · Σ 1/media(origen) ≈ 995,95. Verifica que el IC de la media de DESKit las contenga y muestra cuánto se aparta SIMIO.
   - Este rango sirve para un resultado de SIMIO de **una sola corrida**. Si el valor de SIMIO es la media de varias réplicas, corresponde compararlo con el IC de la media.
 
 - Cada llamada a `main` crea de nuevo el configurador, el modelo, los contadores, la librería y la FEL, porque `crearComponentesDependientes()` reasigna los campos estáticos. Nuestras clases no guardan estado estático entre corridas, salvo `Parametros` y `RegistroDeReplicas`, que lo guardan a propósito.
@@ -592,7 +594,7 @@ Cuando el equipo confirme una decisión, pasa a "Decisiones cerradas" en `CLAUDE
 
 - Decidir si se modela el horario de los consultorios (las medias de SIMIO no lo hacen).
 - Justificar en el informe la cantidad de réplicas (30) con algún criterio de precisión. El horizonte (365) y el calentamiento (0) ya están cerrados.
-- Comparar la espera promedio con SIMIO (277,62 h) según de cuántas réplicas salga ese valor. DESKit da una media de 323,7 h, con un IC 95 % de 294,5 a 352,9 h y P2,5–P97,5 de 216,3 a 462,6 h. Completar `ComparacionConSimio.VALORES_SIMIO_BASE` con las demás salidas de SIMIO.
+- Explicar las 3 salidas de SIMIO que caen fuera de P2,5–P97,5 de DESKit: internados en PED, derivados y utilización de TIP (CLAUDE.md §7.4). Para comparar medias con el IC hacen falta réplicas de SIMIO, no una corrida.
 - Revisar en la validación `P_SECTOR` y `P_GRAVEDAD` contra la base (§5.2).
 - Definir los escenarios experimentales. El objetivo habla de "alternativas de gestión y cambios en la disponibilidad de recursos". Un candidato sería permitir que un paciente de gravedad 5 sin cama desplace a uno de gravedad 1 en lugar de ser derivado, pero no figura en el MC.
 - Definir el procedimiento de validación con el set de octubre (79 pacientes) y la ocupación real de NEO y TIP.

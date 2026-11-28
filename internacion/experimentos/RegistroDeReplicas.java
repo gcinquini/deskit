@@ -14,12 +14,23 @@ public final class RegistroDeReplicas {
 	private RegistroDeReplicas() {
 	}
 
+	/**
+	 * Las 11 salidas del MC y, al final, dos auxiliares que no son salidas del MC
+	 * pero sirven para comparar con SIMIO: traslados totales y llegadas totales.
+	 */
 	public static final String[] NOMBRES_SALIDAS = { "Pacientes internados en Pediatría",
 			"Pacientes internados en Terapia Intensiva Pediátrica", "Pacientes internados en Neonatología",
 			"Pacientes derivados al Hospital de Niños", "Pacientes que esperaron en el SEMET",
 			"Tiempo promedio de espera en el SEMET (días)", "% de pacientes que consiguen cama sin espera",
 			"% de utilización de camas en Pediatría", "% de utilización de camas en Terapia Intensiva",
-			"% de utilización de camas en Neonatología", "Longitud promedio de la cola" };
+			"% de utilización de camas en Neonatología", "Longitud promedio de la cola", //
+			"Traslados (auxiliar)", "Llegadas totales (auxiliar)" };
+
+	/** Salidas del MC: los índices 0..10. */
+	public static final int CANTIDAD_SALIDAS_MC = 11;
+	/** Índices de las auxiliares. */
+	public static final int AUX_TRASLADOS = 11;
+	public static final int AUX_LLEGADAS = 12;
 
 	public static final int CANTIDAD_SALIDAS = NOMBRES_SALIDAS.length;
 

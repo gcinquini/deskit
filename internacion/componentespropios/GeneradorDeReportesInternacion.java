@@ -7,8 +7,8 @@ import internacion.experimentos.RegistroDeReplicas;
 
 /**
  * Calcula e imprime las 11 salidas del MC, los auxiliares y los balances de
- * verificación (docs/diseno-deskit.md §4). Además deja las salidas de la réplica
- * en RegistroDeReplicas.
+ * verificación (docs/diseno-deskit.md §4). Además deja en RegistroDeReplicas las
+ * salidas de la réplica junto con dos auxiliares (traslados y llegadas totales).
  */
 public class GeneradorDeReportesInternacion extends GeneradorDeReportes {
 
@@ -35,6 +35,8 @@ public class GeneradorDeReportesInternacion extends GeneradorDeReportes {
 			salidas[7 + s] = camas == 0 ? Double.NaN : 100.0 * areaOcupadas[s] / (camas * T);
 		}
 		salidas[10] = c.getAreaCola() / T; // 11. longitud promedio de la cola (D31)
+		salidas[RegistroDeReplicas.AUX_TRASLADOS] = suma(c.getTraslados()); // auxiliar: traslados de los 3 sectores
+		salidas[RegistroDeReplicas.AUX_LLEGADAS] = c.getLlegadas(); // auxiliar: todas las llegadas
 
 		boolean balancesOk = imprimir(c, salidas, T);
 		RegistroDeReplicas.registrar(Parametros.escenarioActual, Parametros.replicaActual, salidas, balancesOk);
@@ -50,7 +52,7 @@ public class GeneradorDeReportesInternacion extends GeneradorDeReportes {
 		System.out.printf("Camas: PED %d, TIP %d, NEO %d%n", Parametros.CAMAS[0], Parametros.CAMAS[1],
 				Parametros.CAMAS[2]);
 		System.out.println();
-		for (int i = 0; i < salidas.length; i++) {
+		for (int i = 0; i < RegistroDeReplicas.CANTIDAD_SALIDAS_MC; i++) {
 			System.out.printf("%2d. %-58s %s%n", i + 1, RegistroDeReplicas.NOMBRES_SALIDAS[i], formatear(salidas[i]));
 		}
 		System.out.printf("    (espera media en horas, para comparar con SIMIO: %s)%n", formatear(salidas[5] * 24));
