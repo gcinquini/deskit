@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Internación pediátrica (docs/diseno-deskit.md §1.5). Cada valor en una sola línea: el configurador no recorta espacios. -->
 <simulacion>
-    <modelo><!-- ruta completa de la clase del modelo del sistema, por ejemplo ejercicio1.estadodelsistema.Ejercicio1 --></modelo>
-    <contadores><!-- ruta completa de la clase del contadores del sistema, por ejemplo ejercicio1.componentespropios.ContadoresEstadisticosEjercicio1 --></contadores>
-    <reporte><!-- ruta completa de la clase del reporte del sistema, por ejemplo ejercicio1.componentespropios.GeneradorDeReportesEjercicio1 --></reporte>
-    <libreria><!-- ruta completa de la clase de la libreria del sistema, por ejemplo ejercicio1.componentespropios.LibreriaDeRutinasEjercicio1 --></libreria>
+    <modelo>internacion.estadodelsistema.Sanatorio</modelo>
+    <contadores>internacion.componentespropios.ContadoresEstadisticosInternacion</contadores>
+    <reporte>internacion.componentespropios.GeneradorDeReportesInternacion</reporte>
+    <libreria>internacion.componentespropios.LibreriaDeRutinasInternacion</libreria>
     <eventoInicial>
-        <clase><!-- ruta completa de la clase del evento inicial del sistema, por ejemplo ejercicio1.eventos.EventoArribarACola --></clase>
-        <metodoTiempo><!-- nombre del metodo que genera el tiempo del evento inicial del sistema, por ejemplo tiempoEntreArribosSolicitudes --></metodoTiempo>
+        <clase>internacion.eventos.EventoInicioSimulacion</clase>
+        <metodoTiempo>tiempoInicial</metodoTiempo>
     </eventoInicial>
+    <!-- D21: fin por "cantidad" para que el horizonte figure solo en Parametros.HORIZONTE_DIAS. -->
     <condicionFin>
-        <tipo><!-- tipo de condicion de fin: tiempo o cantidad (notese el USO DE MINÚSCULAS) --></tipo>
-        <valor><!-- valor de la condicion de fin --></valor>
-        <metodoContador><!-- nombre del metodo que genera la cantidad del evento inicial del sistema, por ejemplo cantidadLlegadaClientes, en el caso que el tipo de condición de fin sea tiempo DEJAR ESTE CAMPO VACÍO --></metodoContador>
+        <tipo>cantidad</tipo>
+        <valor>1</valor>
+        <metodoContador>alcanzoHorizonte</metodoContador>
     </condicionFin>
 </simulacion>

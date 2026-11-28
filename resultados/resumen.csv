@@ -1,0 +1,12 @@
+escenario;salida;media;desvio;ic95_inf;ic95_sup;n
+base;Pacientes internados en Pediatría;483,433333;66,157432;458,732516;508,134150;30
+base;Pacientes internados en Terapia Intensiva Pediátrica;161,433333;10,394572;157,552372;165,314294;30
+base;Pacientes internados en Neonatología;95,633333;9,949817;91,918428;99,348239;30
+base;Pacientes derivados al Hospital de Niños;43,800000;7,087629;41,153733;46,446267;30
+base;Pacientes que esperaron en el SEMET;723,233333;38,699268;708,784412;737,682255;30
+base;Tiempo promedio de espera en el SEMET (días);21,474533;8,143389;18,434083;24,514983;30
+base;% de pacientes que consiguen cama sin espera;19,788359;2,499252;18,855228;20,721490;30
+base;% de utilización de camas en Pediatría;98,129138;0,771694;97,841015;98,417261;30
+base;% de utilización de camas en Terapia Intensiva;83,497484;6,042451;81,241449;85,753520;30
+base;% de utilización de camas en Neonatología;21,890992;3,464395;20,597511;23,184473;30
+base;Longitud promedio de la cola;89,616327;36,844667;75,859848;103,372807;30

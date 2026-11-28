@@ -1,0 +1,63 @@
+package internacion.experimentos;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * Acumula las salidas de cada réplica. Lo escribe GeneradorDeReportesInternacion
+ * y lo lee CorridasDeProduccion. Su estado estático persiste entre las llamadas
+ * a ProgramaPrincipal.main(), a propósito (D24).
+ */
+public final class RegistroDeReplicas {
+
+	private RegistroDeReplicas() {
+	}
+
+	public static final String[] NOMBRES_SALIDAS = { "Pacientes internados en Pediatría",
+			"Pacientes internados en Terapia Intensiva Pediátrica", "Pacientes internados en Neonatología",
+			"Pacientes derivados al Hospital de Niños", "Pacientes que esperaron en el SEMET",
+			"Tiempo promedio de espera en el SEMET (días)", "% de pacientes que consiguen cama sin espera",
+			"% de utilización de camas en Pediatría", "% de utilización de camas en Terapia Intensiva",
+			"% de utilización de camas en Neonatología", "Longitud promedio de la cola" };
+
+	public static final int CANTIDAD_SALIDAS = NOMBRES_SALIDAS.length;
+
+	public static final class Resultado {
+		public final String escenario;
+		public final int replica;
+		public final double[] salidas;
+		public final boolean balancesOk;
+
+		Resultado(String escenario, int replica, double[] salidas, boolean balancesOk) {
+			this.escenario = escenario;
+			this.replica = replica;
+			this.salidas = salidas.clone();
+			this.balancesOk = balancesOk;
+		}
+	}
+
+	private static final List<Resultado> resultados = new ArrayList<>();
+
+	public static void registrar(String escenario, int replica, double[] salidas, boolean balancesOk) {
+		resultados.add(new Resultado(escenario, replica, salidas, balancesOk));
+	}
+
+	public static List<Resultado> resultadosDe(String escenario) {
+		List<Resultado> lista = new ArrayList<>();
+		for (Resultado r : resultados) {
+			if (r.escenario.equals(escenario)) {
+				lista.add(r);
+			}
+		}
+		return lista;
+	}
+
+	public static List<Resultado> todos() {
+		return Collections.unmodifiableList(resultados);
+	}
+
+	public static void limpiar() {
+		resultados.clear();
+	}
+}
