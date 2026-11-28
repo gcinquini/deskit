@@ -11,8 +11,9 @@ import internacion.componentespropios.Parametros;
  * <ul>
  * <li>{@code una-gravedad}: solo gravedad 2. El sector se sortea con P_SECTOR y
  * la semilla de la réplica 0, así que es reproducible pero no constante.</li>
- * <li>{@code traslado}: gravedades 1 y 3 (50 % cada una, con la misma semilla) y
- * sector fijo en PED. Pasa por la regla de traslado de revisarCamas (D14).</li>
+ * <li>{@code traslado}: gravedades en secuencia fija 1, 3, 1, 3… (parámetro solo
+ * para pruebas SECUENCIA_GRAVEDAD_PRUEBA) y sector fijo en PED. Es totalmente
+ * determinística y pasa por la regla de traslado de revisarCamas (D14).</li>
  * </ul>
  *
  * Uso, desde la raíz del repositorio:
@@ -55,11 +56,12 @@ public final class PruebaDeterministica {
 	private static void casoTraslado() {
 		configurarComun("prueba-traslado");
 		Parametros.P_SECTOR = new double[] { 1, 0, 0 }; // sector fijo: PED
-		Parametros.P_GRAVEDAD = new double[] { 0.5, 0, 0.5, 0, 0 }; // gravedades 1 y 3
+		Parametros.SECUENCIA_GRAVEDAD_PRUEBA = new int[] { 1, 3 }; // P1 gravedad 1, P2 gravedad 3, P3 gravedad 1…
 		ProgramaPrincipal.main(new String[0]);
 	}
 
 	private static void configurarComun(String escenario) {
+		Parametros.SECUENCIA_GRAVEDAD_PRUEBA = null; // cada caso define la suya
 		Parametros.ARRIBOS_EXPONENCIALES = false;
 		Parametros.CAMAS = new int[] { 1, 1, 1 };
 		Parametros.TRAZA = true;

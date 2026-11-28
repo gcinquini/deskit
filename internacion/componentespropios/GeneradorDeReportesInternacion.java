@@ -25,8 +25,8 @@ public class GeneradorDeReportesInternacion extends GeneradorDeReportes {
 		salidas[1] = internados[1]; // 2. internados TIP
 		salidas[2] = internados[2]; // 3. internados NEO
 		salidas[3] = c.getDerivados(); // 4. derivados al HN
-		salidas[4] = c.getIngresosACola(); // 5. esperaron en el SEMET — A CONFIRMAR D28
-		salidas[5] = c.getEsperasFinalizadas() == 0 ? Double.NaN // 6. espera media en días — A CONFIRMAR D29
+		salidas[4] = c.getIngresosACola(); // 5. esperaron en el SEMET — D28 (cerrada, informe SIMIO)
+		salidas[5] = c.getEsperasFinalizadas() == 0 ? Double.NaN // 6. espera media en días — D29 (cerrada, SIMIO)
 				: c.getSumaEsperas() / c.getEsperasFinalizadas();
 		salidas[6] = c.getLlegadas() == 0 ? Double.NaN // 7. % sin espera — D30 (cerrada)
 				: 100.0 * c.getInternadosDirectos() / c.getLlegadas();

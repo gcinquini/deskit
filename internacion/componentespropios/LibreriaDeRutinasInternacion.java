@@ -15,6 +15,8 @@ import des.LibreriaDeRutinas;
 public class LibreriaDeRutinasInternacion extends LibreriaDeRutinas {
 
 	private final Random random;
+	/** Posición en Parametros.SECUENCIA_GRAVEDAD_PRUEBA (solo pruebas). Se reinicia en cada corrida. */
+	private int indiceSecuenciaGravedad = 0;
 
 	public LibreriaDeRutinasInternacion() {
 		super();
@@ -39,8 +41,20 @@ public class LibreriaDeRutinasInternacion extends LibreriaDeRutinas {
 		return discreta(Parametros.P_SECTOR) + 1;
 	}
 
-	/** Gravedad 1..5. */
+	/**
+	 * Gravedad 1..5. Si hay una secuencia de prueba, la recorre en forma cíclica
+	 * sin consumir números aleatorios. Si no, sortea con P_GRAVEDAD.
+	 */
 	public int gravedad() {
+		int[] secuencia = Parametros.SECUENCIA_GRAVEDAD_PRUEBA;
+		if (secuencia != null) {
+			int g = secuencia[indiceSecuenciaGravedad % secuencia.length];
+			indiceSecuenciaGravedad++;
+			if (g < 1 || g > 5) {
+				throw new IllegalArgumentException("Gravedad fuera de rango en la secuencia de prueba: " + g);
+			}
+			return g;
+		}
 		return discreta(Parametros.P_GRAVEDAD) + 1;
 	}
 

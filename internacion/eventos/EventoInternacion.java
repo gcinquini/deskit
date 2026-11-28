@@ -20,7 +20,7 @@ import internacion.estadodelsistema.Sector;
  * tocar el estado; después delega en ejecutar(). Los procedimientos compartidos
  * son las rutinas de las entidades permanentes del MD, escritas una sola vez (R4).
  *
- * A CONFIRMAR D7b: Entrar al sistema, Ingresar paciente, Encolar y Desencolar
+ * D7b (cerrada): Entrar al sistema, Ingresar paciente, Encolar y Desencolar
  * duran 0, así que su evento primario de fin se resuelve en el mismo instante,
  * dentro de la rutina que los inicia (R5). D7a: lo mismo para Dar alta,
  * Trasladar, Derivar y Recibir paciente (el informe los describe como inmediatos).
@@ -59,7 +59,7 @@ public abstract class EventoInternacion extends Evento {
 	/**
 	 * [Sector · Comienza ingreso paciente · ES] + [Sector · Finaliza ingreso paciente · EP]
 	 * + [Paciente · inicio de internación · ES].
-	 * A CONFIRMAR D-EQ4: Paciente · inicio de internación ≡ Sector · Comienza ingreso.
+	 * D-EQ4 (cerrada): Paciente · inicio de internación ≡ Sector · Comienza ingreso.
 	 */
 	protected static void ingresarEnCama(Sanatorio m, ContadoresEstadisticosInternacion c, ListaDeEventos eventos,
 			double t, Paciente p, Sector s, boolean directo) {
@@ -74,8 +74,8 @@ public abstract class EventoInternacion extends Evento {
 	}
 
 	/**
-	 * [Sector · Comienza derivación · ES] ≡ [HN · Inicio de recepción · ES] (A CONFIRMAR D-EQ3);
-	 * [Sector · Finalizar derivación · EP] ≡ [HN · Finaliza la recepción · EP] (A CONFIRMAR D-EQ2).
+	 * [Sector · Comienza derivación · ES] ≡ [HN · Inicio de recepción · ES] (D-EQ3, cerrada);
+	 * [Sector · Finalizar derivación · EP] ≡ [HN · Finaliza la recepción · EP] (D-EQ2, cerrada).
 	 * Rutina del MD del Hospital de Niños.
 	 */
 	protected static void derivar(Sanatorio m, ContadoresEstadisticosInternacion c, double t, Paciente p, Sector s) {
@@ -91,7 +91,7 @@ public abstract class EventoInternacion extends Evento {
 	 * [Cola · Finalizar la Incorporación de un Paciente · EP] + [Paciente · inicio de espera · ES].
 	 * Rutina del MD de la Cola SEMET, sin la regla de traslado: esa regla pasó a
 	 * revisarCamas (D14 cerrada, SIMIO), que el llamador invoca después de incorporar.
-	 * A CONFIRMAR D-EQ5: Paciente · inicio de espera ≡ Cola · Incorporar un Paciente.
+	 * D-EQ5 (cerrada): Paciente · inicio de espera ≡ Cola · Incorporar un Paciente.
 	 */
 	protected static void finalizarIncorporacion(Sanatorio m, ContadoresEstadisticosInternacion c, double t,
 			Paciente p) {
@@ -100,7 +100,7 @@ public abstract class EventoInternacion extends Evento {
 		p.setLifecyclePhase(Codigos.FASE_EN_ESPERA);
 		p.setPasoPorSemet(true);
 		m.getCola().incorporar(p);
-		c.registrarIngresoACola(t, p.getSectorRequerido()); // A CONFIRMAR D28
+		c.registrarIngresoACola(t, p.getSectorRequerido()); // D28 (cerrada, informe SIMIO): antes de revisarCamas
 		traza("El MODELO incorpora a " + p.descripcion() + " a la Cola SEMET: "
 				+ Codigos.nombreSector(p.getSectorRequerido()) + " no tiene camas libres.");
 		// [Cola · Inicio de Espera · ES]: sin cambio de estado.
@@ -166,7 +166,7 @@ public abstract class EventoInternacion extends Evento {
 		}
 		p.setTiempoFinEspera(t);
 		double espera = t - p.getTiempoInicioEspera(); // "Tiempo de espera = t − Tiempo de inicio de espera"
-		c.registrarFinEspera(t, espera); // A CONFIRMAR D29
+		c.registrarFinEspera(t, espera); // D29 (cerrada): como el HoldingTime de semet en SIMIO, al salir de la cola
 		traza("El MODELO remueve de la Cola SEMET a " + p.descripcion() + " tras esperar " + espera + " días.");
 		ingresarEnCama(m, c, eventos, t, p, s, false); // "Tiempo de inicio de internación = t", "Programar Fin de internación en t + t1"
 		// [Cola · Inicio de Espera · ES]: sin cambio de estado.

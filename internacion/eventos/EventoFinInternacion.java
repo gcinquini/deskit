@@ -10,7 +10,7 @@ import internacion.estadodelsistema.Sector;
 
 /**
  * [Paciente · Fin de internación · EP] ≡ [Sector · Finaliza egreso paciente · EP]
- * (A CONFIRMAR D-EQ1). Rutina única (R4), con la lógica del Sector. Se agenda en
+ * (D-EQ1, cerrada). Rutina única (R4), con la lógica del Sector. Se agenda en
  * t + días de internación (R6).
  */
 public class EventoFinInternacion extends EventoInternacion {

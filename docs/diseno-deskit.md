@@ -7,7 +7,7 @@ Es una propuesta para revisar antes de escribir código. Se basa en el MC y el M
 - **[AE]** decisión de análisis del enunciado: fue base del diseño y afecta al simulador.
 - **[ID]** decisión de implementación DESKit: propia de la herramienta.
 - **A CONFIRMAR**: regla o definición que no está en los documentos. Se propone una opción, y el equipo la confirma o la cambia.
-- **PROVISORIO**: valor de `Parametros` que hay que reemplazar por uno ajustado o acordado.
+- **PROVISORIO**: valor de `Parametros` que había que reemplazar por uno ajustado o acordado. Ya no queda ninguno: `P_SECTOR`, `P_GRAVEDAD` y `DIAS_POR_GRAVEDAD` se tomaron de SIMIO (§5.2).
 
 Cada decisión tiene un número (D1, D2, …). La lista completa está en §7.
 
@@ -67,7 +67,7 @@ La estructura sigue la del ejemplo de la cátedra: estado del sistema, component
 | `codigo` (1, 2, 3) y `nombre` | — |
 | `cantidadCamas`, `camasDisponibles`, `camasOcupadas` | MD |
 | `cantidadPacientesInternados` (acumulado) | MD (D25) |
-| `internados : List<Paciente>` (en orden de ingreso) | **agregado** (D3, A CONFIRMAR) |
+| `internados : List<Paciente>` (en orden de ingreso) | **agregado** (D3, cerrada) |
 
 Funciones:
 - `porcentajeUtilizacion()`: ocupadas / camas × 100, valor instantáneo (MD). Se usa en la traza.
@@ -170,7 +170,7 @@ R5 depende de que esas actividades duren 0 (D7a y D7b).
 | Entidad · evento del MD | Lugar en DESKit | Justificación |
 |---|---|---|
 | Paciente · Inicio entrada al sistema | **`EventoArriboPaciente`** (subclase) | R1 y R6: el tiempo entre arribos se conoce al programarlo y se agenda en la FEL. R3: su rutina programa el próximo arribo del mismo origen |
-| Paciente · Fin entrada al sistema | Paso al final de `EventoArriboPaciente.ejecutar` | R5: "Entrar al sistema" dura 0 (D7b, A CONFIRMAR) |
+| Paciente · Fin entrada al sistema | Paso al final de `EventoArriboPaciente.ejecutar` | R5: "Entrar al sistema" dura 0 (D7b, cerrada) |
 | Paciente · Fin de internación | **`EventoFinInternacion`** (subclase) | R1 y R6: la duración se conoce al ingresar (días por gravedad). El MD dice "Programar Fin de internación en t + t1" |
 | Cola · Finalizar la Incorporación de un Paciente | Procedimiento `finalizarIncorporacion` dentro de `EventoArriboPaciente`, seguido de `revisarCamas` | R5: "Encolar" dura 0 (D7b). Es la misma práctica del Ejercicio 1, donde `encolarSolicitud` va dentro de `EventoArribarACola`. La regla de traslado que el MD pone acá pasó a `revisarCamas` (D14, cerrada) |
 | Cola · Finaliza la Remoción de un Paciente | Procedimiento `finalizarRemocion`, llamado solo desde `revisarCamas` | R5: "Desencolar" dura 0 (D7b). Se ejecuta en el mismo instante, sin agendar un evento con salto 0 (D13). La dispara la revisión de camas (D15, cerrada) |
@@ -200,7 +200,7 @@ Todos son pasos dentro de una rutina primaria (R2).
 | HN · Inicio de recepción | Inicio de `derivar` | Ídem (D-EQ3) |
 | HN · Inicio de espera | Final de `derivar` | Sin cambio de estado (el HN siempre tiene lugar) |
 
-### 2.3 Equivalencias propuestas (A CONFIRMAR: el MD no declara ninguna)
+### 2.3 Equivalencias (cerradas; el MD original no declaraba ninguna)
 
 Las reglas exigen que los dos eventos sean de entidades distintas, del mismo tipo, y que la equivalencia se declare en ambas fichas.
 
@@ -345,7 +345,7 @@ c.registrarFinEspera(t, t − p.tiempoInicioEspera)   // "Tiempo de espera = t �
 ingresarEnCama(m, c, ev, t, p, s, directo = falso)   // "Tiempo de inicio de internación = t", "Programar Fin de internación en t + t1"
 ```
 
-Observación: la cama que libera un traslado no siempre la ocupa el paciente que acaba de llegar. La ocupa el prioritario del sector. Si es el recién llegado, su espera vale 0 y cuenta como "pasó por el SEMET" (D28). La prueba determinística `traslado` muestra este caso: P3, de gravedad 3, llega, provoca el traslado de P1, de gravedad 1, y entra con espera 0.
+Observación: la cama que libera un traslado no siempre la ocupa el paciente que acaba de llegar. La ocupa el prioritario del sector. Si es el recién llegado, su espera vale 0 y cuenta como "pasó por el SEMET" (D28). La prueba determinística `traslado` muestra este caso: P2, de gravedad 3, llega, provoca el traslado de P1, de gravedad 1, y entra con espera 0.
 
 ---
 
@@ -369,8 +369,8 @@ Esto resuelve dos detalles del motor:
 |---|---|---|---|---|---|
 | 1–3 | Pacientes internados en PED / TIP / NEO | `internados[s]` | `ingresarEnCama` | `internados[s]` | D27 |
 | 4 | Derivados al HN | `derivados` | `derivar` | `derivados` | — |
-| 5 | Esperaron en el SEMET | `ingresosACola` | `finalizarIncorporacion` | `ingresosACola` | D28, A CONFIRMAR |
-| 6 | Tiempo promedio de espera en el SEMET | `sumaEsperas` y `esperasFinalizadas` | `finalizarRemocion` | `sumaEsperas / esperasFinalizadas`, en días y × 24 en horas (para comparar con SIMIO) | D29, A CONFIRMAR |
+| 5 | Esperaron en el SEMET | `ingresosACola` | `finalizarIncorporacion` | `ingresosACola` | D28, cerrada |
+| 6 | Tiempo promedio de espera en el SEMET | `sumaEsperas` y `esperasFinalizadas` | `finalizarRemocion` | `sumaEsperas / esperasFinalizadas`, en días y × 24 en horas (para comparar con SIMIO) | D29, cerrada |
 | 7 | % que consigue cama sin espera | `internadosDirectos` y `llegadas` | `ingresarEnCama(directo)` y el arribo | `internadosDirectos / llegadas × 100` | D30, cerrada |
 | 8–10 | % de utilización de camas en PED / TIP / NEO | `areaOcupadas[s]` (∫ camas ocupadas dt) | `actualizarAreas` (todas las rutinas) | `areaOcupadas[s] / (CAMAS[s] × T) × 100` | D31 |
 | 11 | Longitud promedio de la cola | `areaCola` (∫ largo de la cola dt) | `actualizarAreas` | `areaCola / T` | D31 |
@@ -402,7 +402,7 @@ La unidad de tiempo es el **día** (D20). Los códigos 1..3 de sector y origen s
 public final class Parametros {
 
     // ---- Capacidades (factores experimentales del MC). Las modifica CorridasDeProduccion por escenario.
-    public static int[] CAMAS = { 12,   // PED — PROVISORIO (en la base figura como "estimado")
+    public static int[] CAMAS = { 12,   // PED — estimado en la base (escenario base del factor experimental)
                                    4,   // TIP — real (reporte del sanatorio)
                                   10 }; // NEO — real (reporte del sanatorio)
 
@@ -414,20 +414,22 @@ public final class Parametros {
     public static final double  MEDIA_ARRIBOS_DERIVACION  = 41.24 / 24;  // SIMIO: 41,24 h ≈ 1,7183 días
 
     // ---- Sector requerido {PED, TIP, NEO}, independiente del origen (D16)
-    public static final double[] P_SECTOR = { 175 / 242.0, 43 / 242.0, 24 / 242.0 };   // PROVISORIO
+    public static final double[] P_SECTOR = { 0.50, 0.30, 0.20 };            // SIMIO, Assign asignacion
 
     // ---- Gravedad 1..5, distribución global (D16)
-    public static final double[] P_GRAVEDAD =
-        { 65 / 242.0, 79 / 242.0, 50 / 242.0, 34 / 242.0, 14 / 242.0 };                // PROVISORIO
+    public static final double[] P_GRAVEDAD = { 0.2, 0.2, 0.2, 0.2, 0.2 };  // SIMIO, Assign asignacion
 
     // ---- Días de internación por gravedad 1..5, determinísticos (D17)
-    public static final double[] DIAS_POR_GRAVEDAD = { 1, 5, 10, 20, 30 };   // PROVISORIO (supuesto "editable" de la base)
+    public static final double[] DIAS_POR_GRAVEDAD = { 1, 5, 10, 20, 30 };   // SIMIO, Assign asignacion
+
+    // ---- SOLO PARA PRUEBAS: secuencia fija de gravedades (cíclica). Con null, se sortea con P_GRAVEDAD.
+    public static int[] SECUENCIA_GRAVEDAD_PRUEBA = null;
 
     // ---- Corrida y experimentación
     public static double  HORIZONTE_DIAS     = 365;         // confirmado con SIMIO
     public static double  CALENTAMIENTO_DIAS = 0;           // confirmado con SIMIO
-    public static int     REPLICAS           = 30;          // PROVISORIO
-    public static long    SEMILLA_BASE       = 20261124L;   // PROVISORIO (la de la base sintética, solo por trazabilidad)
+    public static int     REPLICAS           = 30;
+    public static long    SEMILLA_BASE       = 20261124L;   // la de la base sintética, solo por trazabilidad
     public static boolean TRAZA              = true;        // CorridasDeProduccion la pone en false
 
     // ---- Estado de la ejecución (lo escribe CorridasDeProduccion)
@@ -439,20 +441,22 @@ public final class Parametros {
 
 **En el código** los campos no son `final`. Así `CorridasDeProduccion` y `PruebaDeterministica` pueden cambiarlos sin editar `Parametros`. Además, `javac` copia las constantes `static final` primitivas dentro de las clases que las usan.
 
-### 5.2 De dónde salen los valores provisorios
+### 5.2 De dónde salen los valores
 
-Todos los conteos son del **set de ajuste** (pacientes 1 a 242, ingresos entre el 01/07 y el 30/09/2026, 92 días) de `Pacientes_TP_internacion.pdf`. Se contaron **a mano sobre el PDF**, así que hay que confirmarlos con la planilla original.
+`P_SECTOR`, `P_GRAVEDAD` y `DIAS_POR_GRAVEDAD` vienen del Assign `asignacion` de SIMIO (CLAUDE.md §6). Ya no hay valores provisorios. Los dos primeros **difieren de la base sintética** (`Pacientes_TP_internacion.pdf`) y se revisan en la validación con la planilla:
 
-| Dato | Conteo en el set de ajuste | Control |
-|---|---|---|
-| Sector | PED 175, TIP 43, NEO 24 | TIP y NEO coinciden con la suma de "ingresos reales" de la Referencia diaria entre jul. y sep. (8 + 15 + 20 = 43; 5 + 9 + 10 = 24) |
-| Origen | Guardia 170, Consultorio 51, Derivación 21 | 70,2 / 21,1 / 8,7 %, cerca de los pesos de generación 70/20/10 |
-| Gravedad 1..5 | 65 / 79 / 50 / 34 / 14 | Por diferencia con la base completa (82/103/68/47/21), el set de validación queda en 17/24/18/13/7 = 79 pacientes ✓ |
+| Dato | SIMIO (`Parametros`) | Base sintética | De dónde sale el dato de la base |
+|---|---|---|---|
+| Sector PED / TIP / NEO | 50 / 30 / 20 % | 72,3 / 17,8 / 9,9 % (175 / 43 / 24) | Set de ajuste, conteo manual. TIP y NEO coinciden con la suma de "ingresos reales" de la Referencia diaria entre jul. y sep. (8 + 15 + 20 = 43; 5 + 9 + 10 = 24) |
+| Gravedad 1..5 | 20 % cada una | 25,5 / 32,1 / 21,2 / 14,6 / 6,5 % (82 / 103 / 68 / 47 / 21) | Base completa (321). En el set de ajuste, por conteo manual, 65 / 79 / 50 / 34 / 14; por diferencia, el de validación queda en 17 / 24 / 18 / 13 / 7 = 79 ✓. Los pesos de generación eran 30/30/20/15/5 |
+| Días por gravedad 1..5 | 1 / 5 / 10 / 20 / 30 | 1 / 5 / 10 / 20 / 30 | Hoja Criterios (supuesto "editable"): coinciden |
+| Origen | No es un parámetro (D16) | Guardia 170, Consultorio 51, Derivación 21 (70,2 / 21,1 / 8,7 %) | Set de ajuste, conteo manual; los pesos de generación eran 70/20/10 |
+
+Los conteos manuales son del **set de ajuste** (pacientes 1 a 242, ingresos entre el 01/07 y el 30/09/2026, 92 días) y se confirman con la planilla en la validación.
 
 - **Medias entre arribos:** ya no son provisorias. Vienen de SIMIO (CLAUDE.md §6) y no modelan el horario de 08 a 18 de los consultorios.
   - Dan 2,73 llegadas/día en total, contra 2,63 del set de ajuste (242/92).
   - Reparten los orígenes 50,5 / 28,2 / 21,3 %, mientras que el conteo de arriba da 70,2 / 21,1 / 8,7 %. Como el sector y la gravedad no dependen del origen (D16), en las salidas solo influye la tasa total.
-- **Días por gravedad:** son el supuesto de la hoja Criterios.
 
 ### 5.3 `LibreriaDeRutinasInternacion`
 
@@ -463,7 +467,8 @@ tiempoInicial()            → 0.0                          // público y sin pa
 tiempoEntreArribos(origen) → media(origen) si no ARRIBOS_EXPONENCIALES
                              si no, −media(origen) · ln(1 − U)
 sectorRequerido()          → discreta(P_SECTOR) + 1
-gravedad()                 → discreta(P_GRAVEDAD) + 1
+gravedad()                 → si SECUENCIA_GRAVEDAD_PRUEBA ≠ nulo: el siguiente valor de la secuencia (cíclico, sin sortear)
+                             si no, discreta(P_GRAVEDAD) + 1
 diasInternacion(g)         → DIAS_POR_GRAVEDAD[g − 1]     // hoy no consume números aleatorios
 discreta(p[])              → U ; acumular F ; devolver el primer i con U < F_i
 ```
@@ -472,7 +477,7 @@ Cada arribo sortea siempre en el mismo orden: próximo arribo, sector y gravedad
 
 **Modo determinístico para verificar:** `ARRIBOS_EXPONENCIALES = false`, junto con vectores degenerados (por ejemplo `P_GRAVEDAD = {0,0,1,0,0}`), vuelve toda la corrida determinística sin agregar código. `PruebaDeterministica` tiene dos casos con una cama por sector:
 - `una-gravedad`: solo gravedad 2, con el sector sorteado.
-- `traslado`: gravedades 1 y 3 sorteadas 50/50 con la misma semilla, y sector fijo en PED.
+- `traslado`: gravedades en secuencia fija 1, 3, 1, 3… (`SECUENCIA_GRAVEDAD_PRUEBA = {1, 3}`, un parámetro solo para pruebas) y sector fijo en PED. Es totalmente determinística. `CorridasDeProduccion` pone la secuencia en `null`.
 
 ### 5.4 Chequeo de carga
 
@@ -480,13 +485,13 @@ Cada arribo sortea siempre en el mismo orden: próximo arribo, sector y gravedad
 
 | Sector | λ (pacientes/día) | E[estadía] con la gravedad global | Carga ofrecida (camas) | Camas |
 |---|---|---|---|---|
-| PED | 2,73 × 175/242 ≈ 1,97 | ≈ 8,5 días | **≈ 16,8** | 12 |
-| TIP | 2,73 × 43/242 ≈ 0,48 | ≈ 8,5 días | **≈ 4,1** | 4 |
-| NEO | 2,73 × 24/242 ≈ 0,27 | ≈ 8,5 días | ≈ 2,3 | 10 |
+| PED | 2,73 × 0,50 ≈ 1,36 | 13,2 días | **≈ 18,0** | 12 |
+| TIP | 2,73 × 0,30 ≈ 0,82 | 13,2 días | **≈ 10,8** | 4 |
+| NEO | 2,73 × 0,20 ≈ 0,55 | 13,2 días | ≈ 7,2 | 10 |
 
-E[estadía] = (65·1 + 79·5 + 50·10 + 34·20 + 14·30) / 242 = 2060/242 ≈ 8,5 días.
+E[estadía] = 0,2 · (1 + 5 + 10 + 20 + 30) = 13,2 días. La carga ofrecida supone que todos se internan. En realidad los de gravedad 5 sin cama se derivan y los de gravedad 1 se trasladan, así que la carga efectiva es menor.
 
-**PED está sobrecargado y TIP trabaja al límite.** La cola de PED no se estabiliza y la espera de los pacientes de gravedad 1, que tienen la menor prioridad, crece con el horizonte. Por eso las salidas 6 y 11 de PED dependen del largo de la corrida.
+**PED y TIP están sobrecargados: TIP recibe casi el triple de lo que sus camas atienden.** NEO trabaja cerca del 72 %. La cola no se estabiliza y la espera de los pacientes de gravedad 1, que tienen la menor prioridad, crece con el horizonte. Por eso las salidas 6 y 11 dependen del largo de la corrida. Las corridas de producción lo confirman: la utilización da 93,5 % en PED, 98,9 % en TIP y 65,3 % en NEO, y la cola tiene 79,9 pacientes en promedio.
 
 La propia base no cumple su nota "Coherencia de las camas": el **20/07/2026 a las 19:26 entra el paciente 38 y PED queda con 13 internados a la vez**:
 
@@ -505,7 +510,7 @@ Hay que resolverlo antes de validar. Puede que la base de PED sea mayor a 12 cam
 
 ```
 CorridasDeProduccion.main():
-    para cada escenario e en ESCENARIOS:              // hoy solo "base" (CAMAS = {12, 4, 10}); los demás, A CONFIRMAR
+    para cada escenario e en ESCENARIOS:              // hoy solo "base" (CAMAS = {12, 4, 10}); los demás, sin definir
         Parametros.CAMAS ← e.camas ;  Parametros.escenarioActual ← e.nombre
         para r ← 0 .. REPLICAS − 1:
             Parametros.replicaActual ← r ;  Parametros.TRAZA ← falso
@@ -527,12 +532,12 @@ CorridasDeProduccion.main():
 |---|---|---|---|
 | D1 | Paquete `internacion` con subpaquetes `estadodelsistema`, `eventos`, `componentespropios` y `experimentos` (patrón del ejemplo de la cátedra) | ID | Propuesta |
 | D2 | Una sola clase `Sector` con tres instancias: las fichas del MD son idénticas y el MC ya las generaliza en Sector | ID | Propuesta |
-| D3 | El Sector guarda la lista de sus pacientes internados, en reemplazo de la Cama excluida. Hace falta para "la cama liberada" de la remoción y para encontrar al paciente de gravedad 1 a trasladar | DM | **A CONFIRMAR** |
+| D3 | El Sector guarda la lista de sus pacientes internados, en reemplazo de la Cama excluida. Hace falta para "la cama liberada" de la remoción y para encontrar al paciente de gravedad 1 a trasladar | DM | **Cerrada** (CLAUDE.md §6) |
 | D4 | Paciente suma los atributos que las rutinas usan y el MD no declara: `diasInternacion`, `tiempoInicioInternacion` y `pasoPorSemet`. `AutorizaTraslado` no se modela (D14) | DM | Propuesta (hay que agregarlos al MD) |
 | D5 | TieneCama, EnEspera y Destino (tabla lateral) se reemplazan por `lifecyclePhase` con los estados del diagrama del Paciente del MC. Destino es una variable de ruteo de SIMIO | ID | Propuesta |
 | D6 | `tipoEgreso` es un entero con los códigos 0–3 de la tabla lateral, no un String. El "Derivado" de la rutina del HN es el código 3 | AE | Propuesta |
 | D7a | Dar alta, Trasladar, Derivar y Recibir paciente duran 0. El informe dice que la derivación es inmediata y que la cama queda libre en el mismo instante del egreso | AE | Propuesta |
-| D7b | Entrar al sistema, Ingresar paciente, Encolar y Desencolar duran 0. Ningún documento lo dice | DM | **A CONFIRMAR** |
+| D7b | Entrar al sistema, Ingresar paciente, Encolar y Desencolar duran 0. Ningún documento lo dice | DM | **Cerrada** (CLAUDE.md §6) |
 | D8 | Solo dos eventos del MD son subclases de `Evento` (`EventoArriboPaciente` y `EventoFinInternacion`), más `EventoInicioSimulacion` para el arranque. El resto son pasos, por R1, R2, R4 y R5 | ID | Propuesta (depende de D7) |
 | D9 | `EventoInicioSimulacion` con salto 0 arranca los tres flujos de arribo, porque el XML admite un solo evento inicial | ID | Propuesta |
 | D10 | Una única clase de arribo con el origen como parámetro: el MD tiene un solo evento "Inicio entrada al sistema" y el origen es un atributo del Paciente | ID | Propuesta |
@@ -541,8 +546,8 @@ CorridasDeProduccion.main():
 | D13 | Las remociones y los traslados de `revisarCamas` se ejecutan en el mismo instante, sin agendar eventos con salto 0 (el MD dice "Programar Finaliza la Remoción en t"). Da el mismo resultado y evita empates en la FEL | ID | Propuesta |
 | D14 | Traslado, dentro de `revisarCamas`: si no hay camas libres y hay pacientes de gravedad 2–4 del sector en la cola, se traslada al internado de gravedad 1 con menor orden y se vuelve a revisar. No hay autorización de traslado (se eliminaron `autorizaTraslado` y `P_AUTORIZA_TRASLADO`) | DM | **Cerrada** (fuente SIMIO; CLAUDE.md §6) |
 | D15 | Remoción, dentro de `revisarCamas`, que se llama después de cada alta, de cada ingreso a cama y de cada incorporación a la cola: si hay cama libre y pacientes del sector en la cola, se interna al de mayor gravedad (a igual gravedad, al de menor orden) | DM | **Cerrada** (fuente SIMIO; CLAUDE.md §6) |
-| D16 | La gravedad sigue una distribución global (el MC tiene una sola entrada de probabilidad de gravedad 1 a 5). El sector no depende del origen (SIMIO lo asigna en el proceso común `arriboPacienteGeneral`) | AE | Propuesta |
-| D17 | Los días de internación dependen solo de la gravedad (criterios de la base y SIMIO) y son determinísticos | AE | Propuesta (valores PROVISORIOS) |
+| D16 | La gravedad sigue una distribución global (el MC tiene una sola entrada de probabilidad de gravedad 1 a 5). El sector no depende del origen (SIMIO lo asigna en el proceso común `arriboPacienteGeneral`) | AE | **Cerrada** (valores de SIMIO; CLAUDE.md §6) |
+| D17 | Los días de internación dependen solo de la gravedad (criterios de la base y SIMIO) y son determinísticos | AE | **Cerrada** (valores de SIMIO; CLAUDE.md §6) |
 | D18 | No se modelan los "2 puestos de atención SEMET" de la base: en el MC el SEMET es solo una cola | DM | **Cerrada** (CLAUDE.md §6) |
 | D19 | El estado inicial es vacío, porque la base no tiene pacientes anteriores al 01/07 (aunque la Referencia diaria muestra TIP al 85,4 % ese día) | AE | **Cerrada** (CLAUDE.md §6) |
 | D20 | La unidad de tiempo es el día, como en la base y los días de internación. SIMIO usa horas, así que el reporte muestra la espera también en horas | ID | Propuesta |
@@ -553,11 +558,11 @@ CorridasDeProduccion.main():
 | D25 | Los atributos-contador del MD (`Sector.cantidadPacientesInternados` y `HN.cantidadPacientesRecibidos`) quedan en las entidades y también se acumulan en los contadores, porque el reporte solo ve los contadores. La duplicación sirve como control cruzado | ID | Propuesta |
 | D26 | Solo las entidades permanentes se registran con `agregarEntidad()`. `Sanatorio` implementa `mostrarEstadoEntidades()` | ID | Propuesta |
 | D27 | Internados por sector = pacientes que ocupan una cama del sector dentro de la ventana, ya sea en forma directa o desde la cola | AE | Propuesta |
-| D28 | "Esperaron en el SEMET" = pacientes que entraron a la cola dentro de la ventana. Incluye a los que salen en el mismo instante por un traslado y a los que siguen esperando al final (igual que `pasoPorSEMET` en SIMIO) | AE | **A CONFIRMAR** |
-| D29 | El tiempo promedio de espera se calcula sobre los pacientes que salieron de la cola dentro de la ventana. Los que siguen esperando se informan aparte | AE | **A CONFIRMAR** |
+| D28 | "Esperaron en el SEMET" = pacientes que entraron a la cola dentro de la ventana. Incluye a los que salen en el mismo instante por un traslado y a los que siguen esperando al final (igual que `pasoPorSEMET` en SIMIO) | AE | **Cerrada** (coincide con el informe, sección d; CLAUDE.md §6) |
+| D29 | El tiempo promedio de espera se calcula sobre los pacientes que salieron de la cola dentro de la ventana. Los que siguen esperando se informan aparte | AE | **Cerrada** (igual que `salidaPromedioEspera` = HoldingTime promedio de `semet` en SIMIO; CLAUDE.md §6) |
 | D30 | % sin espera = ingresos directos / llegadas totales × 100 (el denominador incluye a los derivados) | AE | **Cerrada** (CLAUDE.md §6) |
 | D31 | La utilización y la longitud de la cola se ponderan en el tiempo (MC: "cantidad promedio de camas ocupadas") | AE | Propuesta |
-| D-EQ1…5 | Equivalencias de §2.3 | DM | **A CONFIRMAR** |
+| D-EQ1…5 | Equivalencias de §2.3 | DM | **Cerrada** (CLAUDE.md §6) |
 
 Cuando el equipo confirme una decisión, pasa a "Decisiones cerradas" en `CLAUDE.md`.
 
@@ -572,11 +577,13 @@ Cuando el equipo confirme una decisión, pasa a "Decisiones cerradas" en `CLAUDE
   - unificar el tipo de `tipo de egreso` (D6).
 - **Sectores:** agregar el atributo "Pacientes internados" (D3) y completar las rutinas que faltan. Las de §3.3 y §3.4 pueden servir de base.
 - **Cola SEMET:** completar "Eventos asociados" en sus dos rutinas. Sacar la regla de traslado de "Finalizar la Incorporación" y documentarla como revisión de camas (D14 y D15, cerradas).
-- **Pediatría:** resolver la contradicción de §5.4 entre la carga ofrecida y las 12 camas.
+- **Pediatría:** resolver la inconsistencia de la base que muestra §5.4 (13 internados a la vez con 12 camas).
 
 ## 9. Lo que sigue pendiente (no lo resuelve este diseño)
 
 - Decidir si se modela el horario de los consultorios (las medias de SIMIO no lo hacen).
-- Fijar la cantidad de réplicas con algún criterio, en lugar del valor PROVISORIO. El horizonte (365) y el calentamiento (0) ya están cerrados.
+- Justificar en el informe la cantidad de réplicas (30) con algún criterio de precisión. El horizonte (365) y el calentamiento (0) ya están cerrados.
+- Comparar la espera promedio de DESKit (323,7 h, IC 95 % de 294,5 a 352,9 h) con la de SIMIO (277,62 h), sabiendo de cuántas réplicas sale el valor de SIMIO.
+- Revisar en la validación `P_SECTOR` y `P_GRAVEDAD` contra la base (§5.2).
 - Definir los escenarios experimentales. El objetivo habla de "alternativas de gestión y cambios en la disponibilidad de recursos". Un candidato sería permitir que un paciente de gravedad 5 sin cama desplace a uno de gravedad 1 en lugar de ser derivado, pero no figura en el MC.
 - Definir el procedimiento de validación con el set de octubre (79 pacientes) y la ocupación real de NEO y TIP.

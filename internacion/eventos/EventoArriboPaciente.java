@@ -12,7 +12,7 @@ import internacion.estadodelsistema.Sector;
  * [Paciente · Inicio entrada al sistema · EP] (R1, R6). Una sola clase con el
  * origen como parámetro (D10). Su rutina programa el próximo arribo del mismo
  * origen (R3) y resuelve el Fin entrada al sistema en el mismo instante
- * (A CONFIRMAR D7b).
+ * (D7b, cerrada).
  */
 public class EventoArriboPaciente extends EventoInternacion {
 
@@ -41,7 +41,7 @@ public class EventoArriboPaciente extends EventoInternacion {
 		c.registrarLlegada(t, origen);
 		traza("El MODELO registra el arribo de " + p.descripcion() + ".");
 
-		// [Paciente · Fin entrada al sistema · EP] — A CONFIRMAR D7b: Entrar al sistema dura 0.
+		// [Paciente · Fin entrada al sistema · EP] — D7b (cerrada): Entrar al sistema dura 0.
 		Sector s = m.sector(p.getSectorRequerido());
 		if (s.hayCamaLibre()) {
 			ingresarEnCama(m, c, eventos, t, p, s, true);

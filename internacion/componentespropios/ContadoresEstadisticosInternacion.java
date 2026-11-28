@@ -19,8 +19,8 @@ public class ContadoresEstadisticosInternacion extends ContadoresEstadisticos {
 	// ---- Salidas del MC
 	private int[] internados; // 1–3 (D27)
 	private int derivados; // 4
-	private int ingresosACola; // 5 — A CONFIRMAR D28
-	private double sumaEsperas; // 6 — A CONFIRMAR D29
+	private int ingresosACola; // 5 — D28 (cerrada, informe SIMIO): se cuenta al entrar a la cola
+	private double sumaEsperas; // 6 — D29 (cerrada, SIMIO): esperas de los que salieron de la cola
 	private int esperasFinalizadas; // 6
 	private int internadosDirectos; // 7 — D30 (cerrada)
 	private int llegadas; // 7 — D30 (cerrada): denominador = todas las llegadas, incluidos los derivados

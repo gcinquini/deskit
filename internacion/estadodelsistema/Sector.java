@@ -20,7 +20,7 @@ public class Sector extends Entity {
 	/** Acumulado del MD. También se acumula en los contadores (D25). */
 	private int cantidadPacientesInternados;
 
-	// A CONFIRMAR D3: lista de internados en orden de ingreso. Reemplaza a la Cama
+	// D3 (cerrada): lista de internados en orden de ingreso. Reemplaza a la Cama
 	// excluida; la necesitan la remoción ("cama liberada") y el traslado.
 	private final List<Paciente> internados = new ArrayList<>();
 

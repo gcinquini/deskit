@@ -1,12 +1,12 @@
 escenario;salida;media;desvio;ic95_inf;ic95_sup;n
-base;Pacientes internados en Pediatría;447,566667;50,279003;428,794286;466,339047;30
-base;Pacientes internados en Terapia Intensiva Pediátrica;161,566667;14,068020;156,314171;166,819162;30
-base;Pacientes internados en Neonatología;99,066667;11,079441;94,930000;103,203334;30
-base;Pacientes derivados al Hospital de Niños;45,066667;8,513411;41,888064;48,245270;30
-base;Pacientes que esperaron en el SEMET;761,966667;40,558585;746,823542;777,109791;30
-base;Tiempo promedio de espera en el SEMET (días);22,335714;7,134025;19,672124;24,999304;30
-base;% de pacientes que consiguen cama sin espera;18,637855;3,004964;17,515909;19,759801;30
-base;% de utilización de camas en Pediatría;98,132340;0,764636;97,846852;98,417828;30
-base;% de utilización de camas en Terapia Intensiva;85,527619;5,462725;83,488033;87,567205;30
-base;% de utilización de camas en Neonatología;22,700223;3,587883;21,360636;24,039810;30
-base;Longitud promedio de la cola;117,265646;28,213971;106,731559;127,799733;30
+base;Pacientes internados en Pediatría;409,300000;14,307341;403,958151;414,641849;30
+base;Pacientes internados en Terapia Intensiva Pediátrica;92,066667;9,490225;88,523356;95,609977;30
+base;Pacientes internados en Neonatología;192,133333;11,400948;187,876627;196,390039;30
+base;Pacientes derivados al Hospital de Niños;139,366667;9,596994;135,783492;142,949841;30
+base;Pacientes que esperaron en el SEMET;559,000000;30,170778;547,735311;570,264689;30
+base;Tiempo promedio de espera en el SEMET (días);13,488228;3,255649;12,272685;14,703770;30
+base;% de pacientes que consiguen cama sin espera;29,584227;2,588064;28,617937;30,550518;30
+base;% de utilización de camas en Pediatría;93,478766;1,733668;92,831476;94,126056;30
+base;% de utilización de camas en Terapia Intensiva;98,876707;0,694426;98,617433;99,135981;30
+base;% de utilización de camas en Neonatología;65,291384;4,319120;63,678779;66,903989;30
+base;Longitud promedio de la cola;79,852382;13,028668;74,987943;84,716820;30

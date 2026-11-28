@@ -10,11 +10,10 @@ package internacion.componentespropios;
  * verificación puedan modificarlos sin editar este archivo (además, javac copia
  * las constantes static final primitivas dentro de las clases que las usan).
  *
- * Valores provisorios (P_SECTOR y P_GRAVEDAD): conteos manuales del set de
- * ajuste (pacientes 1 a 242, 01/07 a 30/09/2026, 92 días) de
- * Pacientes_TP_internacion.pdf. Hay que verificarlos con la planilla (§5.2 del
- * diseño). Los valores marcados "SIMIO" o "confirmado con SIMIO" están cerrados
- * (CLAUDE.md §6).
+ * Ya no hay valores PROVISORIOS. Los marcados "SIMIO" o "confirmado con SIMIO"
+ * están cerrados (CLAUDE.md §6). P_SECTOR y P_GRAVEDAD difieren de la base
+ * sintética (Pacientes_TP_internacion.pdf) y se revisan en la validación
+ * (diseño §5.2).
  */
 public final class Parametros {
 
@@ -22,7 +21,7 @@ public final class Parametros {
 	}
 
 	// ---- Capacidades (factores experimentales del MC). CorridasDeProduccion las cambia por escenario.
-	public static int[] CAMAS = { 12, // PED — PROVISORIO (en la base figura como "estimado")
+	public static int[] CAMAS = { 12, // PED — estimado en la base (escenario base del factor experimental)
 			4, // TIP — real (reporte del sanatorio)
 			10 }; // NEO — real (reporte del sanatorio)
 
@@ -34,19 +33,26 @@ public final class Parametros {
 	public static double MEDIA_ARRIBOS_DERIVACION = 41.24 / 24; // SIMIO: 41,24 h ≈ 1,7183 días
 
 	// ---- Sector requerido {PED, TIP, NEO}, independiente del origen (D16)
-	public static double[] P_SECTOR = { 175 / 242.0, 43 / 242.0, 24 / 242.0 }; // PROVISORIO
+	// La base da 72,3 / 17,8 / 9,9 % en el set de ajuste (conteo manual): se revisa en la validación.
+	public static double[] P_SECTOR = { 0.50, 0.30, 0.20 }; // SIMIO, Assign asignacion
 
 	// ---- Gravedad 1..5, distribución global (D16)
-	public static double[] P_GRAVEDAD = { 65 / 242.0, 79 / 242.0, 50 / 242.0, 34 / 242.0, 14 / 242.0 }; // PROVISORIO
+	// La base da 25,5 / 32,1 / 21,2 / 14,6 / 6,5 % en los 321 pacientes: se revisa en la validación.
+	public static double[] P_GRAVEDAD = { 0.2, 0.2, 0.2, 0.2, 0.2 }; // SIMIO, Assign asignacion
 
-	// ---- Días de internación por gravedad 1..5, determinísticos (D17)
-	public static double[] DIAS_POR_GRAVEDAD = { 1, 5, 10, 20, 30 }; // PROVISORIO (supuesto "editable" de la base)
+	// ---- Días de internación por gravedad 1..5, determinísticos (D17). Coinciden con los Criterios de la base.
+	public static double[] DIAS_POR_GRAVEDAD = { 1, 5, 10, 20, 30 }; // SIMIO, Assign asignacion
+
+	// ---- SOLO PARA PRUEBAS. Secuencia fija de gravedades (valores 1..5) que la librería recorre en
+	// forma cíclica en lugar de sortear con P_GRAVEDAD. Con null (valor normal) se sortea.
+	// No consume números aleatorios, así que no se usa en corridas de producción.
+	public static int[] SECUENCIA_GRAVEDAD_PRUEBA = null;
 
 	// ---- Corrida y experimentación
 	public static double HORIZONTE_DIAS = 365; // confirmado con SIMIO
 	public static double CALENTAMIENTO_DIAS = 0; // confirmado con SIMIO
-	public static int REPLICAS = 30; // PROVISORIO
-	public static long SEMILLA_BASE = 20261124L; // PROVISORIO (la de la base sintética, solo por trazabilidad)
+	public static int REPLICAS = 30;
+	public static long SEMILLA_BASE = 20261124L; // la de la base sintética, solo por trazabilidad
 	public static boolean TRAZA = true; // CorridasDeProduccion la pone en false
 
 	// ---- Estado de la ejecución (lo escribe CorridasDeProduccion)

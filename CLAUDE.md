@@ -367,6 +367,22 @@ Otras notas de la base:
 
   No hay autorización de traslado: se eliminaron `AutorizaTraslado` y `P_AUTORIZA_TRASLADO`. Esta regla reemplaza la evaluación del traslado dentro de "Finalizar la Incorporación" del MD y define que la remoción tras un alta la dispara la revisión. — Fuente: implementación SIMIO (proceso `revisarCamas`). — Diseño del modelo.
 - 2026-11-28 — **Tiempo entre arribos:** exponencial por origen, con las medias de SIMIO en horas: guardia 17,43 h, consultorio 31,18 h y derivación 41,24 h. En DESKit se usan en días (÷ 24): 0,72625, 1,29917 y 1,71833 días. — Fuente: implementación SIMIO. — Análisis del enunciado.
+- 2026-11-28 — **D3:** cada Sector guarda la lista de sus pacientes internados, en orden de ingreso, en reemplazo de la Cama excluida del alcance. — Motivo: la rutina de remoción usa "la cama liberada" y la regla de traslado necesita encontrar al internado de gravedad 1 con menor orden; ningún atributo del MD lo permite. Hay que agregar el atributo "Pacientes internados" a las fichas de los sectores. — Diseño del modelo.
+- 2026-11-28 — **D7b:** Entrar al sistema, Ingresar paciente, Encolar y Desencolar duran 0. Su evento primario de fin ocurre en el mismo instante y se resuelve dentro de la rutina que las inicia. — Motivo: ningún documento les asigna duración. Con duración 0 no hay un salto que agendar en la FEL, igual que en los ejemplos de la cátedra (Ejercicio 1 y Kiosco), donde esos eventos no son clases. — Diseño del modelo.
+- 2026-11-28 — **Equivalencias D-EQ1 a D-EQ5:** — Motivo: en cada par, un mismo hecho físico se ve desde dos entidades distintas y los dos eventos son del mismo tipo. Cuando son primarios, la rutina se escribe una sola vez, en la entidad permanente. Hay que declararlas en las dos fichas del MD. — Diseño del modelo.
+  - D-EQ1: Paciente · Fin de internación (EP) ≡ Sector · Finaliza egreso paciente (EP).
+  - D-EQ2: Sector · Finalizar derivación (EP) ≡ HN · Finaliza la recepción (EP).
+  - D-EQ3: Sector · Comienza derivación (ES) ≡ HN · Inicio de recepción (ES).
+  - D-EQ4: Paciente · inicio de internación (ES) ≡ Sector · Comienza ingreso paciente (ES).
+  - D-EQ5: Paciente · inicio de espera (ES) ≡ Cola · Incorporar un Paciente (ES).
+- 2026-11-28 — **D28:** "Pacientes que esperaron en el SEMET" = pacientes que entraron a la Cola SEMET dentro de la ventana. Incluye a los que salen en el mismo instante por un traslado (espera 0) y a los que siguen esperando al final. Se cuenta al incorporarlos, antes de la revisión de camas. — Motivo: coincide con SIMIO según el informe (sección d, caso 2): al ingresar al server `semet` se pone `pasoPorSEMET` en 1 y "se aumenta en 1 la cola SEMET y la cantidad de pacientes que pasaron por SEMET"; después se llama a `activarRevision`. Se verificó contra la descripción del informe, porque los archivos del `.spfx` están cifrados y no se pueden leer. — Análisis del enunciado.
+- 2026-11-28 — **D29:** tiempo promedio de espera en el SEMET = suma de las esperas de los pacientes que salieron de la Cola SEMET dentro de la ventana / cantidad de esos pacientes. La espera se registra al salir de la cola e incluye a los que salen con espera 0 por un traslado. Los que siguen esperando al final no entran en el promedio. — Motivo: en los resultados de SIMIO, `salidaPromedioEspera` = 277,62 h coincide con el HoldingTime promedio del server `semet`, que se calcula sobre las entidades que salieron del server, igual que en DESKit. — Análisis del enunciado.
+- 2026-11-28 — **Sector, gravedad y días de internación (D16 y D17):** se usan los valores de SIMIO. Fuente: Assign `asignacion`.
+  - `P_SECTOR` = {0,50; 0,30; 0,20} (PED, TIP, NEO).
+  - `P_GRAVEDAD` = 0,2 para cada nivel de 1 a 5.
+  - `DIAS_POR_GRAVEDAD` = {1, 5, 10, 20, 30}.
+
+  Son vectores únicos: el sector no depende del origen, la gravedad es global y los días dependen solo de la gravedad y son determinísticos. **Difieren de la base:** en el set de ajuste el sector da 72,3 / 17,8 / 9,9 % (conteo manual), y en los 321 pacientes la gravedad da 25,5 / 32,1 / 21,2 / 14,6 / 6,5 % (los pesos de generación eran 30/30/20/15/5). Los días coinciden con el supuesto de la hoja Criterios. Se revisan en la validación (§7.4). — Fuente: implementación SIMIO. — Análisis del enunciado.
 
 ---
 
@@ -375,30 +391,25 @@ Otras notas de la base:
 ### 7.1 Distribuciones y valores
 
 - **Horario de consultorios (08–18):** las medias de SIMIO (§6) no lo modelan. Falta decidir si se incorpora.
-- **Asignación de sector:** no hay distribución ni proporciones definidas. Falta definir si depende del origen.
-- **Probabilidad de gravedad:** falta decidir qué valores usar (pesos de generación 30/30/20/15/5, proporciones observadas en los 321 o proporciones del set de ajuste) y si es global o por sector.
-- **Tiempo de internación:** falta definir si es determinístico (1/5/10/20/30 días) o aleatorio. También si depende solo de la gravedad (criterios de la base y SIMIO) o también del sector (informe, etapa 2).
-- **Duración de las actividades del MD** que no son la internación (Entrar al sistema, Encolar/Desencolar, Ingresar/Dar alta/Trasladar/Derivar, Recibir paciente): no están definidas. El informe dice que la derivación es inmediata y la liberación de la cama instantánea.
+- **Duración de las actividades del MD** que no son la internación: Entrar al sistema, Ingresar, Encolar y Desencolar quedaron en 0 (D7b, §6). Dar alta, Trasladar, Derivar y Recibir paciente también duran 0 en el diseño (D7a, propuesta basada en el informe: "derivación inmediata", "la cama queda libre en ese mismo instante").
 - **Unidad de tiempo** del modelo (días u horas). SIMIO usa horas.
 
 ### 7.2 Reglas del modelo no especificadas
 
-- **Representación de los pacientes internados por sector:** la Cama está excluida, pero la rutina de remoción usa "la cama liberada" y la del traslado necesita encontrar a un paciente de gravedad 1 internado. Ningún sector del MD tiene un atributo que guarde a sus pacientes internados.
 - **Rutinas faltantes en el MD:** Paciente (Inicio entrada, Fin entrada, Fin de internación) y Sectores (Finaliza ingreso, egreso, traslado y derivación). Hay que escribirlas en el MD; la implementación DESKit está en `docs/diseno-deskit.md` §3, con la regla de revisión de camas de §6.
-- **Equivalencias entre eventos** de distintas entidades: no están declaradas.
 - **Escenarios experimentales:** el objetivo habla de "distintas alternativas de gestión y cambios en la disponibilidad de recursos", pero no los enumera. Tampoco están definidos los niveles de los factores (camas por sector).
 
 ### 7.3 Definición operativa de las salidas
 
 - **"Internados" por sector:** falta definir si cuenta ingresos directos y desde el SEMET, y cómo se tratan los que siguen internados al final.
-- **"Esperaron en el SEMET" y tiempo promedio de espera:** falta decidir si incluyen a los pacientes que siguen en la cola al final.
 - **% de utilización:** el MD lo define como un cociente instantáneo (ocupadas/camas) y el MC como "cantidad promedio de camas ocupadas" (ponderado en el tiempo).
 - **Longitud promedio de la cola:** falta definir si se pondera en el tiempo y si es total o por sector.
 
 ### 7.4 Corrida y experimentación
 
 - Cantidad de réplicas, manejo de semillas y cálculo de intervalos de confianza.
-- Procedimiento de validación con el set de octubre: qué métricas se comparan y cómo.
+- Procedimiento de validación con el set de octubre: qué métricas se comparan y cómo. En la validación también se revisan `P_SECTOR` y `P_GRAVEDAD`, que vienen de SIMIO y difieren de la base (§6). Se usa la planilla `Pacientes_Internacion_Pediatrica_TP.xlsx`, que todavía no se usó.
+- **Comparación DESKit–SIMIO de la espera:** con los mismos parámetros, DESKit da 13,49 días (323,7 h), con un IC 95 % de 294,5 a 352,9 h en 30 réplicas. SIMIO da 277,62 h, por debajo del intervalo. Falta saber de cuántas réplicas sale el valor de SIMIO y compararlo con su propio intervalo.
 
 ### 7.5 Implementación en DESKit
 

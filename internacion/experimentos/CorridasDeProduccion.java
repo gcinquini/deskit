@@ -36,12 +36,13 @@ public final class CorridasDeProduccion {
 
 	/** Escenarios. Hoy solo el base; los demás no están definidos (el objetivo no los enumera). */
 	private static final String[] NOMBRES_ESCENARIOS = { "base" };
-	private static final int[][] CAMAS_ESCENARIOS = { { 12, 4, 10 } }; // PED PROVISORIO, TIP y NEO reales
+	private static final int[][] CAMAS_ESCENARIOS = { { 12, 4, 10 } }; // PED estimado en la base, TIP y NEO reales
 
 	private static final Locale LOCALE_CSV = Locale.forLanguageTag("es-AR"); // coma decimal, para Excel
 	private static final Path CARPETA_RESULTADOS = Paths.get("resultados");
 
 	public static void main(String[] args) throws IOException {
+		Parametros.SECUENCIA_GRAVEDAD_PRUEBA = null; // en producción la gravedad siempre se sortea
 		RegistroDeReplicas.limpiar();
 		PrintStream original = System.out;
 		PrintStream sumidero = new PrintStream(OutputStream.nullOutputStream());
