@@ -38,8 +38,12 @@ public class GeneradorDeReportesInternacion extends GeneradorDeReportes {
 		salidas[RegistroDeReplicas.AUX_TRASLADOS] = suma(c.getTraslados()); // auxiliar: traslados de los 3 sectores
 		salidas[RegistroDeReplicas.AUX_LLEGADAS] = c.getLlegadas(); // auxiliar: todas las llegadas
 
+		int[] porOrigen = c.getLlegadasPorOrigen();
+		double[] llegadasPorOrigen = { porOrigen[0], porOrigen[1], porOrigen[2] }; // auxiliar para la validación
+
 		boolean balancesOk = imprimir(c, salidas, T);
-		RegistroDeReplicas.registrar(Parametros.escenarioActual, Parametros.replicaActual, salidas, balancesOk);
+		RegistroDeReplicas.registrar(Parametros.escenarioActual, Parametros.replicaActual, salidas, llegadasPorOrigen,
+				balancesOk);
 	}
 
 	private boolean imprimir(ContadoresEstadisticosInternacion c, double[] salidas, double T) {

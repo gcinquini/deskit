@@ -38,20 +38,28 @@ public final class RegistroDeReplicas {
 		public final String escenario;
 		public final int replica;
 		public final double[] salidas;
+		/**
+		 * Llegadas en la ventana por origen (guardia, consultorio, derivación). Va
+		 * aparte de las salidas para no cambiar las columnas de replicas.csv; la
+		 * usa CorridaDeValidacion.
+		 */
+		public final double[] llegadasPorOrigen;
 		public final boolean balancesOk;
 
-		Resultado(String escenario, int replica, double[] salidas, boolean balancesOk) {
+		Resultado(String escenario, int replica, double[] salidas, double[] llegadasPorOrigen, boolean balancesOk) {
 			this.escenario = escenario;
 			this.replica = replica;
 			this.salidas = salidas.clone();
+			this.llegadasPorOrigen = llegadasPorOrigen.clone();
 			this.balancesOk = balancesOk;
 		}
 	}
 
 	private static final List<Resultado> resultados = new ArrayList<>();
 
-	public static void registrar(String escenario, int replica, double[] salidas, boolean balancesOk) {
-		resultados.add(new Resultado(escenario, replica, salidas, balancesOk));
+	public static void registrar(String escenario, int replica, double[] salidas, double[] llegadasPorOrigen,
+			boolean balancesOk) {
+		resultados.add(new Resultado(escenario, replica, salidas, llegadasPorOrigen, balancesOk));
 	}
 
 	public static List<Resultado> resultadosDe(String escenario) {

@@ -1,0 +1,12 @@
+medida;media;ic95_inf;ic95_sup;p2_5;p97_5;n;real_octubre;resultado
+Llegadas por guardia;41,266667;38,667071;43,866262;29,175000;54,275000;30;41,0;dentro
+Llegadas por consultorio;24,233333;22,300268;26,166399;13,725000;31,275000;30;20,0;dentro
+Llegadas por derivación;16,600000;15,289644;17,910356;9,450000;22,550000;30;20,0;dentro
+Internados en Pediatría;45,533333;40,018294;51,048373;27,625000;78,550000;30;57,0;dentro
+Internados en Terapia Intensiva;11,400000;10,283776;12,516224;6,450000;16,550000;30;13,0;dentro
+Internados en Neonatología;7,833333;6,736733;8,929934;3,450000;13,550000;30;9,0;dentro
+Derivados al Hospital de Niños;12,300000;10,721574;13,878426;4,900000;18,550000;30;2,0;FUERA (por debajo)
+Traslados de gravedad 1;4,566667;2,494386;6,638947;0,000000;16,825000;30;2,0;dentro
+% de utilización de camas en Pediatría;96,959942;94,620211;99,299673;78,534712;100,000000;30;68,9;FUERA (por debajo)
+% de utilización de camas en Terapia Intensiva;92,974950;89,703141;96,246758;74,214263;100,000000;30;;no se compara
+% de utilización de camas en Neonatología;33,462638;27,714791;39,210486;8,236167;61,125150;30;26,0;dentro

@@ -47,8 +47,8 @@ public final class CorridasDeProduccion {
 	static final String[] NOMBRES_ESCENARIOS = { "base" };
 	static final int[][] CAMAS_ESCENARIOS = { { 12, 4, 10 } }; // PED estimado en la base, TIP y NEO reales
 
-	private static final Locale LOCALE_CSV = Locale.forLanguageTag("es-AR"); // coma decimal, para Excel
-	private static final Path CARPETA_RESULTADOS = Paths.get("resultados");
+	static final Locale LOCALE_CSV = Locale.forLanguageTag("es-AR"); // coma decimal, para Excel
+	static final Path CARPETA_RESULTADOS = Paths.get("resultados");
 
 	public static void main(String[] args) throws IOException {
 		RegistroDeReplicas.limpiar();
@@ -125,9 +125,17 @@ public final class CorridasDeProduccion {
 
 	static Resumen resumir(List<RegistroDeReplicas.Resultado> lista, int salida) {
 		double[] valores = new double[lista.size()];
+		for (int i = 0; i < valores.length; i++) {
+			valores[i] = lista.get(i).salidas[salida];
+		}
+		return resumir(valores);
+	}
+
+	/** Estadísticos de un valor por réplica, en cualquier orden. Ignora los NaN. */
+	static Resumen resumir(double[] valoresPorReplica) {
+		double[] valores = new double[valoresPorReplica.length];
 		int n = 0;
-		for (RegistroDeReplicas.Resultado r : lista) {
-			double x = r.salidas[salida];
+		for (double x : valoresPorReplica) {
 			if (!Double.isNaN(x)) {
 				valores[n++] = x;
 			}

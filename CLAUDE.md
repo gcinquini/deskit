@@ -383,6 +383,14 @@ Otras notas de la base:
   - `DIAS_POR_GRAVEDAD` = {1, 5, 10, 20, 30} días, es decir 24/120/240/480/720 h. No cambia: es un supuesto del grupo y coincide con la hoja Criterios de la base (§5).
 
   Las dos distribuciones discretas suman exactamente 1,000, así que no se ajustó ningún valor. Siguen siendo vectores únicos: el sector no depende del origen, la gravedad es global y los días dependen solo de la gravedad y son determinísticos. La base PDF informa 242 pacientes en el set de ajuste (§5); la hoja amoldada tiene 249. Estos valores reemplazan a los de SIMIO del 2026-11-28 (medias de 17,43 / 31,18 / 41,24 h, `P_SECTOR` = {0,50; 0,30; 0,20} y `P_GRAVEDAD` = 0,2 por nivel), que son los que se usaron en la comparación DESKit–SIMIO de §7.4. — Fuente: Excel del grupo, hoja "Pacientes amoldado", período de ajuste. — Análisis del enunciado.
+- 2026-11-29 — **Corrida de validación contra octubre** (`internacion.experimentos.CorridaDeValidacion`).
+  - Horizonte de 2928 h (122 días desde el 01/07), arranque vacío (D19) y las mismas 30 réplicas y semillas que la producción.
+  - Se mide solo en la ventana [2208, 2928) h = [92, 122) días, que es octubre.
+  - Medidas: llegadas por origen, internados por sector (ingresos a cama en la ventana, D27), derivados al HN, traslados de gravedad 1 y % de utilización de PED, TIP y NEO. La utilización se integra en el tiempo dentro de la ventana e incluye a los pacientes que entraron antes de 2208 h.
+  - Por medida se informan la media, el IC 95 % y P2,5–P97,5. Octubre es una sola realización, así que el valor real se compara con [P2,5; P97,5], como en la comparación con SIMIO. La utilización de TIP no se compara.
+  - Valores reales de octubre, informados por el grupo: llegadas 41/20/20 (guardia/consultorio/derivación), internados 57/13/9 (PED/TIP/NEO), derivados 2, traslados 2, utilización PED 68,9 % y NEO 26,0 %.
+
+  No modifica el experimento principal: cambia horizonte y ventana solo mientras corre y escribe `resultados/validacion.csv`. — Fuente: definición del grupo. — Análisis del enunciado.
 
 ---
 
@@ -408,7 +416,13 @@ Otras notas de la base:
 ### 7.4 Corrida y experimentación
 
 - Cantidad de réplicas, manejo de semillas y cálculo de intervalos de confianza.
-- Procedimiento de validación con el set de octubre (01/10–30/10/2026): qué métricas se comparan y cómo. Los datos de entrada salen solo del período de ajuste (§6, 2026-11-29), así que octubre no participó de la estimación. No consta si el Excel del grupo es la misma planilla `Pacientes_Internacion_Pediatrica_TP.xlsx`.
+- **Validación con el set de octubre (01/10–30/10/2026):** el procedimiento está en §6 (2026-11-29). Los datos de entrada salen solo del período de ajuste, así que octubre no participó de la estimación. No consta si el Excel del grupo es la misma planilla `Pacientes_Internacion_Pediatrica_TP.xlsx`.
+
+  Resultado (2026-11-29): **8 de 10 medidas dentro de [P2,5; P97,5]**. Quedan 2 fuera, las dos por debajo:
+  - derivados: real 2, contra P2,5 = 4,90 (media de DESKit 12,30);
+  - utilización de PED: real 68,9 %, contra P2,5 = 78,53 % (media de DESKit 96,96 %).
+
+  Falta analizar esas dos diferencias. Según la base (§5), los ingresos de PED son estimados; los de NEO y TIP son reales.
 - **Comparación DESKit–SIMIO** (`internacion.experimentos.ComparacionConSimio`): indica si cada valor de SIMIO cae entre P2,5 y P97,5 de las 30 réplicas de DESKit. Los valores de SIMIO son de 1 corrida interactiva de 365 días, así que se comparan con los percentiles y no con el IC de la media. Resultado (2026-11-28): **10 de 13 dentro**. Quedan 3 fuera:
   - internados en PED: 380, por debajo de P2,5 = 384,45 y también del mínimo de DESKit, 383;
   - derivados: 117, por debajo de P2,5 = 119,35;

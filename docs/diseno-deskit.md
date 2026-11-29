@@ -37,6 +37,7 @@ internacion/
 └── experimentos/
     ├── CorridasDeProduccion.java   main propio: escenarios × réplicas
     ├── ComparacionConSimio.java    main: ¿cada valor de SIMIO cae entre P2,5 y P97,5 de DESKit?
+    ├── CorridaDeValidacion.java    main: 122 días, ventana [92, 122) = octubre; ¿cada valor real cae entre P2,5 y P97,5?
     ├── PruebaDeterministica.java   main de verificación: arribos constantes, una gravedad, 1 cama por sector
     ├── PruebaIndependenciaSemilla.java  main de verificación: 3 juegos de semillas, IC de Welch de la diferencia
     └── RegistroDeReplicas.java     acumula las salidas de cada réplica
@@ -382,7 +383,7 @@ Las salidas 8 a 11 son las ponderadas en el tiempo. Aplican la fórmula de la fu
 ### 4.3 Auxiliares (no son salidas del MC; sirven para verificar)
 
 - `llegadasPorOrigen[3]`, `altas[s]`, `traslados[s]`, `derivadosPorSector[s]` e `ingresosAColaPorSector[s]`.
-- Dos de estos se guardan por réplica en `RegistroDeReplicas`, después de las 11 salidas, para compararlos con SIMIO: **traslados totales** (Σ `traslados[s]`) y **llegadas totales** (`llegadas`). Por eso aparecen en `replicas.csv` y en `resumen.csv`.
+- Dos de estos se guardan por réplica en `RegistroDeReplicas`, después de las 11 salidas, para compararlos con SIMIO: **traslados totales** (Σ `traslados[s]`) y **llegadas totales** (`llegadas`). Por eso aparecen en `replicas.csv` y en `resumen.csv`. Las **llegadas por origen** también se guardan por réplica, pero en un campo aparte (`Resultado.llegadasPorOrigen`), así que no cambian esos CSV. Las usa `CorridaDeValidacion`.
 - `maxCola`.
 - `ultimasOcupadas[s]` y `ultimoLargoCola`: los últimos valores que recibió `actualizarAreas`, es decir, el estado en H.
 - `tUltimo` y `alcanzoHorizonte()`, que devuelve `tUltimo ≥ HORIZONTE_DIAS ? 1 : 0`.
