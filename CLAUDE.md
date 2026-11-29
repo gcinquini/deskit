@@ -376,13 +376,21 @@ Otras notas de la base:
   - D-EQ5: Paciente · inicio de espera (ES) ≡ Cola · Incorporar un Paciente (ES).
 - 2026-11-28 — **D28:** "Pacientes que esperaron en el SEMET" = pacientes que entraron a la Cola SEMET dentro de la ventana. Incluye a los que salen en el mismo instante por un traslado (espera 0) y a los que siguen esperando al final. Se cuenta al incorporarlos, antes de la revisión de camas. — Motivo: coincide con SIMIO según el informe (sección d, caso 2): al ingresar al server `semet` se pone `pasoPorSEMET` en 1 y "se aumenta en 1 la cola SEMET y la cantidad de pacientes que pasaron por SEMET"; después se llama a `activarRevision`. Se verificó contra la descripción del informe, porque los archivos del `.spfx` están cifrados y no se pueden leer. — Análisis del enunciado.
 - 2026-11-28 — **D29:** tiempo promedio de espera en el SEMET = suma de las esperas de los pacientes que salieron de la Cola SEMET dentro de la ventana / cantidad de esos pacientes. La espera se registra al salir de la cola e incluye a los que salen con espera 0 por un traslado. Los que siguen esperando al final no entran en el promedio. — Motivo: en los resultados de SIMIO, `salidaPromedioEspera` = 277,62 h coincide con el HoldingTime promedio del server `semet`, que se calcula sobre las entidades que salieron del server, igual que en DESKit. — Análisis del enunciado.
-- 2026-11-29 — **Datos de entrada: tiempo entre arribos, sector, gravedad y días de internación (D16 y D17).** Se estimaron con el Excel del grupo, hoja "Pacientes amoldado", sobre el período de ajuste 01/07–30/09/2026 (249 pacientes). Octubre queda reservado para la validación (§7.4).
-  - Tiempo entre arribos: exponencial por origen, con medias de 17,39 h (guardia), 31,10 h (consultorio) y 43,29 h (derivación). En DESKit se usan en días (÷ 24): 0,72458, 1,29583 y 1,80375 días.
-  - `P_SECTOR` = {0,703; 0,201; 0,096} (PED, TIP, NEO).
-  - `P_GRAVEDAD` = {0,193; 0,281; 0,245; 0,080; 0,201} (niveles 1 a 5).
-  - `DIAS_POR_GRAVEDAD` = {1, 5, 10, 20, 30} días, es decir 24/120/240/480/720 h. No cambia: es un supuesto del grupo y coincide con la hoja Criterios de la base (§5).
+- 2026-11-29 — **Datos de entrada: tiempo entre arribos, sector, gravedad y días de internación (D16 y D17).** Se usan tal como figuran en el informe del grupo: ajuste con el 75 % de los pacientes y sin corrección de medias. Octubre queda reservado para la validación (§7.4).
+  - Tiempo entre arribos: exponencial por origen, con medias de 23,35 h (guardia), 42,94 h (consultorio) y 49,88 h (derivación). En DESKit se usan en días (÷ 24): 0,97292, 1,78917 y 2,07833 días.
+  - `P_SECTOR` = {0,7016; 0,1976; 0,1008} (PED, TIP, NEO).
+  - `P_GRAVEDAD` = {0,1855; 0,2863; 0,2500; 0,0847; 0,1935} (niveles 1 a 5).
+  - `DIAS_POR_GRAVEDAD` = {1, 5, 10, 20, 30} días, es decir 24/120/240/480/720 h. No cambia: es un supuesto del grupo y coincide con la hoja Criterios de la base (§5). Tampoco cambian las camas, el horizonte de 365 días ni las 30 réplicas.
 
-  Las dos distribuciones discretas suman exactamente 1,000, así que no se ajustó ningún valor. Siguen siendo vectores únicos: el sector no depende del origen, la gravedad es global y los días dependen solo de la gravedad y son determinísticos. La base PDF informa 242 pacientes en el set de ajuste (§5); la hoja amoldada tiene 249. Estos valores reemplazan a los de SIMIO del 2026-11-28 (medias de 17,43 / 31,18 / 41,24 h, `P_SECTOR` = {0,50; 0,30; 0,20} y `P_GRAVEDAD` = 0,2 por nivel), que son los que se usaron en la comparación DESKit–SIMIO de §7.4. — Fuente: Excel del grupo, hoja "Pacientes amoldado", período de ajuste. — Análisis del enunciado.
+  Las dos distribuciones discretas suman exactamente 1,0000, así que no se ajustó ningún valor. Siguen siendo vectores únicos: el sector no depende del origen, la gravedad es global y los días dependen solo de la gravedad y son determinísticos.
+
+  Con estas medias, la tasa total de arribos es de 2,068 pacientes/día. Eso da unas 190 llegadas esperadas en los 92 días del período de ajuste, contra 242 pacientes de la base PDF en ese período (§5), y unas 62 en octubre, contra 81 reales.
+
+  Reemplazan a dos juegos anteriores:
+  - los de la hoja "Pacientes amoldado" del Excel del grupo, cargados el mismo día (medias de 17,39 / 31,10 / 43,29 h, `P_SECTOR` = {0,703; 0,201; 0,096} y `P_GRAVEDAD` = {0,193; 0,281; 0,245; 0,080; 0,201}), que se usaron en la primera corrida de validación (§7.4);
+  - los de SIMIO del 2026-11-28 (medias de 17,43 / 31,18 / 41,24 h, `P_SECTOR` = {0,50; 0,30; 0,20} y `P_GRAVEDAD` = 0,2 por nivel), que se usaron en la comparación DESKit–SIMIO (§7.4).
+
+  — Fuente: informe del grupo (ajuste con el 75 % de los pacientes, sin corrección de medias). — Análisis del enunciado.
 - 2026-11-29 — **Corrida de validación contra octubre** (`internacion.experimentos.CorridaDeValidacion`).
   - Horizonte de 2928 h (122 días desde el 01/07), arranque vacío (D19) y las mismas 30 réplicas y semillas que la producción.
   - Se mide solo en la ventana [2208, 2928) h = [92, 122) días, que es octubre.
@@ -418,7 +426,7 @@ Otras notas de la base:
 - Cantidad de réplicas, manejo de semillas y cálculo de intervalos de confianza.
 - **Validación con el set de octubre (01/10–30/10/2026):** el procedimiento está en §6 (2026-11-29). Los datos de entrada salen solo del período de ajuste, así que octubre no participó de la estimación. No consta si el Excel del grupo es la misma planilla `Pacientes_Internacion_Pediatrica_TP.xlsx`.
 
-  Resultado (2026-11-29): **8 de 10 medidas dentro de [P2,5; P97,5]**. Quedan 2 fuera, las dos por debajo:
+  Resultado (2026-11-29, con los datos de la hoja "Pacientes amoldado"; **falta volver a correrla con los del informe del grupo**, y hasta entonces `resultados/validacion.csv` corresponde a esa corrida): **8 de 10 medidas dentro de [P2,5; P97,5]**. Quedan 2 fuera, las dos por debajo:
   - derivados: real 2, contra P2,5 = 4,90 (media de DESKit 12,30);
   - utilización de PED: real 68,9 %, contra P2,5 = 78,53 % (media de DESKit 96,96 %).
 

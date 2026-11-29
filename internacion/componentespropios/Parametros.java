@@ -15,15 +15,15 @@ public final class Parametros {
 
 	// ---- Tiempo entre arribos por origen 
 	public static boolean ARRIBOS_EXPONENCIALES = true;
-	public static double MEDIA_ARRIBOS_GUARDIA = 17.39 / 24; 
-	public static double MEDIA_ARRIBOS_CONSULTORIO = 31.10 / 24; 
-	public static double MEDIA_ARRIBOS_DERIVACION = 43.29 / 24; 
+	public static double MEDIA_ARRIBOS_GUARDIA = 23.35 / 24; 
+	public static double MEDIA_ARRIBOS_CONSULTORIO = 42.94 / 24; 
+	public static double MEDIA_ARRIBOS_DERIVACION = 49.88 / 24; 
 
 	
-	public static double[] P_SECTOR = { 0.703, 0.201, 0.096 }; 
+	public static double[] P_SECTOR = { 0.7016, 0.1976, 0.1008 }; 
 
 	
-	public static double[] P_GRAVEDAD = { 0.193, 0.281, 0.245, 0.080, 0.201 };
+	public static double[] P_GRAVEDAD = { 0.1855, 0.2863, 0.2500, 0.0847, 0.1935 };
 
 	
 	public static double[] DIAS_POR_GRAVEDAD = { 1, 5, 10, 20, 30 }; 
