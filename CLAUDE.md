@@ -366,7 +366,6 @@ Otras notas de la base:
   - si no hay camas libres y hay pacientes de gravedad 2 a 4 del sector esperando, traslada al internado de gravedad 1 con menor orden de llegada.
 
   No hay autorización de traslado: se eliminaron `AutorizaTraslado` y `P_AUTORIZA_TRASLADO`. Esta regla reemplaza la evaluación del traslado dentro de "Finalizar la Incorporación" del MD y define que la remoción tras un alta la dispara la revisión. — Fuente: implementación SIMIO (proceso `revisarCamas`). — Diseño del modelo.
-- 2026-11-28 — **Tiempo entre arribos:** exponencial por origen, con las medias de SIMIO en horas: guardia 17,43 h, consultorio 31,18 h y derivación 41,24 h. En DESKit se usan en días (÷ 24): 0,72625, 1,29917 y 1,71833 días. — Fuente: implementación SIMIO. — Análisis del enunciado.
 - 2026-11-28 — **D3:** cada Sector guarda la lista de sus pacientes internados, en orden de ingreso, en reemplazo de la Cama excluida del alcance. — Motivo: la rutina de remoción usa "la cama liberada" y la regla de traslado necesita encontrar al internado de gravedad 1 con menor orden; ningún atributo del MD lo permite. Hay que agregar el atributo "Pacientes internados" a las fichas de los sectores. — Diseño del modelo.
 - 2026-11-28 — **D7b:** Entrar al sistema, Ingresar paciente, Encolar y Desencolar duran 0. Su evento primario de fin ocurre en el mismo instante y se resuelve dentro de la rutina que las inicia. — Motivo: ningún documento les asigna duración. Con duración 0 no hay un salto que agendar en la FEL, igual que en los ejemplos de la cátedra (Ejercicio 1 y Kiosco), donde esos eventos no son clases. — Diseño del modelo.
 - 2026-11-28 — **Equivalencias D-EQ1 a D-EQ5:** — Motivo: en cada par, un mismo hecho físico se ve desde dos entidades distintas y los dos eventos son del mismo tipo. Cuando son primarios, la rutina se escribe una sola vez, en la entidad permanente. Hay que declararlas en las dos fichas del MD. — Diseño del modelo.
@@ -377,12 +376,13 @@ Otras notas de la base:
   - D-EQ5: Paciente · inicio de espera (ES) ≡ Cola · Incorporar un Paciente (ES).
 - 2026-11-28 — **D28:** "Pacientes que esperaron en el SEMET" = pacientes que entraron a la Cola SEMET dentro de la ventana. Incluye a los que salen en el mismo instante por un traslado (espera 0) y a los que siguen esperando al final. Se cuenta al incorporarlos, antes de la revisión de camas. — Motivo: coincide con SIMIO según el informe (sección d, caso 2): al ingresar al server `semet` se pone `pasoPorSEMET` en 1 y "se aumenta en 1 la cola SEMET y la cantidad de pacientes que pasaron por SEMET"; después se llama a `activarRevision`. Se verificó contra la descripción del informe, porque los archivos del `.spfx` están cifrados y no se pueden leer. — Análisis del enunciado.
 - 2026-11-28 — **D29:** tiempo promedio de espera en el SEMET = suma de las esperas de los pacientes que salieron de la Cola SEMET dentro de la ventana / cantidad de esos pacientes. La espera se registra al salir de la cola e incluye a los que salen con espera 0 por un traslado. Los que siguen esperando al final no entran en el promedio. — Motivo: en los resultados de SIMIO, `salidaPromedioEspera` = 277,62 h coincide con el HoldingTime promedio del server `semet`, que se calcula sobre las entidades que salieron del server, igual que en DESKit. — Análisis del enunciado.
-- 2026-11-28 — **Sector, gravedad y días de internación (D16 y D17):** se usan los valores de SIMIO. Fuente: Assign `asignacion`.
-  - `P_SECTOR` = {0,50; 0,30; 0,20} (PED, TIP, NEO).
-  - `P_GRAVEDAD` = 0,2 para cada nivel de 1 a 5.
-  - `DIAS_POR_GRAVEDAD` = {1, 5, 10, 20, 30}.
+- 2026-11-29 — **Datos de entrada: tiempo entre arribos, sector, gravedad y días de internación (D16 y D17).** Se estimaron con el Excel del grupo, hoja "Pacientes amoldado", sobre el período de ajuste 01/07–30/09/2026 (249 pacientes). Octubre queda reservado para la validación (§7.4).
+  - Tiempo entre arribos: exponencial por origen, con medias de 17,39 h (guardia), 31,10 h (consultorio) y 43,29 h (derivación). En DESKit se usan en días (÷ 24): 0,72458, 1,29583 y 1,80375 días.
+  - `P_SECTOR` = {0,703; 0,201; 0,096} (PED, TIP, NEO).
+  - `P_GRAVEDAD` = {0,193; 0,281; 0,245; 0,080; 0,201} (niveles 1 a 5).
+  - `DIAS_POR_GRAVEDAD` = {1, 5, 10, 20, 30} días, es decir 24/120/240/480/720 h. No cambia: es un supuesto del grupo y coincide con la hoja Criterios de la base (§5).
 
-  Son vectores únicos: el sector no depende del origen, la gravedad es global y los días dependen solo de la gravedad y son determinísticos. **Difieren de la base:** en el set de ajuste el sector da 72,3 / 17,8 / 9,9 % (conteo manual), y en los 321 pacientes la gravedad da 25,5 / 32,1 / 21,2 / 14,6 / 6,5 % (los pesos de generación eran 30/30/20/15/5). Los días coinciden con el supuesto de la hoja Criterios. Se revisan en la validación (§7.4). — Fuente: implementación SIMIO. — Análisis del enunciado.
+  Las dos distribuciones discretas suman exactamente 1,000, así que no se ajustó ningún valor. Siguen siendo vectores únicos: el sector no depende del origen, la gravedad es global y los días dependen solo de la gravedad y son determinísticos. La base PDF informa 242 pacientes en el set de ajuste (§5); la hoja amoldada tiene 249. Estos valores reemplazan a los de SIMIO del 2026-11-28 (medias de 17,43 / 31,18 / 41,24 h, `P_SECTOR` = {0,50; 0,30; 0,20} y `P_GRAVEDAD` = 0,2 por nivel), que son los que se usaron en la comparación DESKit–SIMIO de §7.4. — Fuente: Excel del grupo, hoja "Pacientes amoldado", período de ajuste. — Análisis del enunciado.
 
 ---
 
@@ -390,7 +390,7 @@ Otras notas de la base:
 
 ### 7.1 Distribuciones y valores
 
-- **Horario de consultorios (08–18):** las medias de SIMIO (§6) no lo modelan. Falta decidir si se incorpora.
+- **Horario de consultorios (08–18):** las medias exponenciales por origen (§6) no lo modelan. Falta decidir si se incorpora.
 - **Duración de las actividades del MD** que no son la internación: Entrar al sistema, Ingresar, Encolar y Desencolar quedaron en 0 (D7b, §6). Dar alta, Trasladar, Derivar y Recibir paciente también duran 0 en el diseño (D7a, propuesta basada en el informe: "derivación inmediata", "la cama queda libre en ese mismo instante").
 - **Unidad de tiempo** del modelo (días u horas). SIMIO usa horas.
 
@@ -408,13 +408,16 @@ Otras notas de la base:
 ### 7.4 Corrida y experimentación
 
 - Cantidad de réplicas, manejo de semillas y cálculo de intervalos de confianza.
-- Procedimiento de validación con el set de octubre: qué métricas se comparan y cómo. En la validación también se revisan `P_SECTOR` y `P_GRAVEDAD`, que vienen de SIMIO y difieren de la base (§6). Se usa la planilla `Pacientes_Internacion_Pediatrica_TP.xlsx`, que todavía no se usó.
+- Procedimiento de validación con el set de octubre (01/10–30/10/2026): qué métricas se comparan y cómo. Los datos de entrada salen solo del período de ajuste (§6, 2026-11-29), así que octubre no participó de la estimación. No consta si el Excel del grupo es la misma planilla `Pacientes_Internacion_Pediatrica_TP.xlsx`.
 - **Comparación DESKit–SIMIO** (`internacion.experimentos.ComparacionConSimio`): indica si cada valor de SIMIO cae entre P2,5 y P97,5 de las 30 réplicas de DESKit. Los valores de SIMIO son de 1 corrida interactiva de 365 días, así que se comparan con los percentiles y no con el IC de la media. Resultado (2026-11-28): **10 de 13 dentro**. Quedan 3 fuera:
   - internados en PED: 380, por debajo de P2,5 = 384,45 y también del mínimo de DESKit, 383;
   - derivados: 117, por debajo de P2,5 = 119,35;
   - utilización de TIP: 99,84 %, por encima de P97,5 = 99,70 % y también del máximo de DESKit, 99,71 %.
 
   Esa corrida de SIMIO tuvo 965 llegadas, un 3,1 % menos que las 995,95 esperadas. DESKit promedia 991,5, con un IC que contiene al esperado. Menos llegadas empujan hacia abajo a los internados en PED y a los derivados, pero no explican que la utilización de TIP sea mayor. Falta revisar eso y correr réplicas en SIMIO.
+
+  **Ese resultado se obtuvo con los parámetros de SIMIO** (commit 4c1cf9f). Desde el 2026-11-29, DESKit usa los datos del Excel (§6). Hasta que SIMIO se cargue con los mismos valores y se vuelva a correr, `ComparacionConSimio` compara modelos con entradas distintas, y `VALORES_SIMIO_BASE` corresponde a la corrida anterior.
+- **Documentos desactualizados** por el cambio de datos de entrada del 2026-11-29: `docs/diseno-deskit.md` (§5.1, §5.2 y §5.4) y `docs/informe-deskit.md` (§1.6 y §2.2 a §2.6: trazas con cálculo a mano, balances, independencia de semilla y comparación con SIMIO). Siguen con los valores y resultados de los parámetros de SIMIO. Las salidas actuales están en `resultados/resumen.csv`.
 
 ### 7.5 Implementación en DESKit
 
