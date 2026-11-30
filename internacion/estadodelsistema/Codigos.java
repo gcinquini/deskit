@@ -1,33 +1,28 @@
 package internacion.estadodelsistema;
 
-/**
- * Códigos de la tabla lateral de la hoja Paciente del Modelo de Diseño y fases
- * del diagrama de estados del Paciente del Modelo Conceptual.
- * Los arreglos indexados por sector u origen usan {@code codigo - 1}.
- */
 public final class Codigos {
 
 	private Codigos() {
 	}
 
-	// Origen (tabla lateral del MD)
+	// Origen 
 	public static final int ORIGEN_GUARDIA = 1;
 	public static final int ORIGEN_CONSULTORIO = 2;
 	public static final int ORIGEN_DERIVACION = 3;
 
-	// Sector (tabla lateral del MD)
+	// Sector
 	public static final int SECTOR_PED = 1;
 	public static final int SECTOR_TIP = 2;
 	public static final int SECTOR_NEO = 3;
 	public static final int CANTIDAD_SECTORES = 3;
 
-	// Tipo de egreso (tabla lateral del MD). D6: entero en lugar de String.
+	// Tipo de egreso
 	public static final int EGRESO_EN_SISTEMA = 0;
 	public static final int EGRESO_ALTA = 1;
 	public static final int EGRESO_TRASLADO = 2;
 	public static final int EGRESO_DERIVACION = 3;
 
-	// Fases del Paciente: estados del diagrama del MC (D5).
+	// Fases del Paciente
 	public static final String FASE_INGRESANDO = "INGRESANDO";
 	public static final String FASE_EN_ESPERA = "EN_ESPERA";
 	public static final String FASE_INTERNADO = "INTERNADO";

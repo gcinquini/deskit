@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Internación pediátrica (docs/diseno-deskit.md §1.5). Cada valor en una sola línea: el configurador no recorta espacios. -->
 <simulacion>
     <modelo>internacion.estadodelsistema.Sanatorio</modelo>
     <contadores>internacion.componentespropios.ContadoresEstadisticosInternacion</contadores>
@@ -9,7 +8,6 @@
         <clase>internacion.eventos.EventoInicioSimulacion</clase>
         <metodoTiempo>tiempoInicial</metodoTiempo>
     </eventoInicial>
-    <!-- D21: fin por "cantidad" para que el horizonte figure solo en Parametros.HORIZONTE_DIAS. -->
     <condicionFin>
         <tipo>cantidad</tipo>
         <valor>1</valor>

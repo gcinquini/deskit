@@ -4,11 +4,7 @@ import des.Entity;
 import des.EstadoDelSistema;
 import internacion.componentespropios.Parametros;
 
-/**
- * Estado del sistema: los tres sectores, la Cola SEMET y el Hospital de Niños.
- * Solo cambia el estado; las rutinas de evento agendan los eventos y actualizan
- * los contadores.
- */
+
 public class Sanatorio extends EstadoDelSistema {
 
 	private Sector[] sectores;
@@ -28,8 +24,6 @@ public class Sanatorio extends EstadoDelSistema {
 		hospital = new HospitalDeNinos();
 		agregarEntidad(hospital);
 		proximoOrden = 0;
-		// D19 (confirmada con SIMIO): estado inicial vacío, sin pacientes internados ni en cola.
-		// D26: solo se registran las entidades permanentes; los pacientes viven en la cola y en los sectores.
 	}
 
 	public int nuevoOrden() {
@@ -56,7 +50,7 @@ public class Sanatorio extends EstadoDelSistema {
 		return ocupadas;
 	}
 
-	/** No existe en des/ (D26): muestra el estado de las entidades permanentes. */
+
 	public void mostrarEstadoEntidades() {
 		for (Entity e : getEntidades()) {
 			e.showState();

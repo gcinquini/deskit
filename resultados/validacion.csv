@@ -1,6 +1,0 @@
-medida;media;ic95_inf;ic95_sup;p2_5;p97_5;n;real_validacion;resultado
-% de derivados al HN sobre llegadas;10,861232;10,085068;11,637396;7,505891;14,532868;30;3,700;FUERA (por debajo)
-% de traslados de gravedad 1 sobre llegadas;3,820012;3,276851;4,363174;1,012931;6,079244;30;4,900;dentro
-Proporción de internados en Pediatría;0,690337;0,680393;0,700281;0,643542;0,731651;30;0,734;FUERA (por encima)
-Proporción de internados en Terapia Intensiva;0,186701;0,180231;0,193171;0,154848;0,216556;30;0,165;dentro
-Proporción de internados en Neonatología;0,122962;0,113940;0,131984;0,075273;0,164075;30;0,101;dentro

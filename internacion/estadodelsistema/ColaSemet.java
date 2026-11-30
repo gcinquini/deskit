@@ -6,13 +6,6 @@ import java.util.ListIterator;
 
 import des.Entity;
 
-/**
- * Entidad permanente Cola SEMET (ficha Cola SEMET del MD). Una única cola para
- * los tres sectores, sin límite de tamaño, ordenada por gravedad descendente y,
- * a igual gravedad, por orden de llegada (suposiciones 3 y 4 del MC).
- *
- * D18 (cerrada): el SEMET es solo una cola; no tiene puestos de atención.
- */
 public class ColaSemet extends Entity {
 
 	private final LinkedList<Paciente> pacientesEnCola = new LinkedList<>();
@@ -21,12 +14,12 @@ public class ColaSemet extends Entity {
 		super("SEMET");
 	}
 
-	/** Función del MD "Cantidad de Paciente". */
+
 	public int cantidadPacientes() {
 		return pacientesEnCola.size();
 	}
 
-	/** Ubica al paciente en la posición que le corresponde según su gravedad. */
+	// Ubica al paciente en la posición que le corresponde según su gravedad. 
 	public void incorporar(Paciente p) {
 		ListIterator<Paciente> it = pacientesEnCola.listIterator();
 		while (it.hasNext()) {
@@ -42,11 +35,9 @@ public class ColaSemet extends Entity {
 		pacientesEnCola.addLast(p);
 	}
 
-	/**
-	 * Quita al paciente de mayor gravedad que requiere el sector (a igual
-	 * gravedad, el que llegó primero). Como la lista está ordenada, es el primero
-	 * de ese sector.
-	 */
+/*
+Quita al paciente de mayor gravedad que requiere el sector (a igual gravedad, el que llegó primero). Como la lista está ordenada, es el primero de ese sector.
+*/
 	public Paciente removerPrioritario(int sector) {
 		Iterator<Paciente> it = pacientesEnCola.iterator();
 		while (it.hasNext()) {
@@ -68,7 +59,7 @@ public class ColaSemet extends Entity {
 		return false;
 	}
 
-	/** Hay pacientes de gravedad 2 a 4 del sector esperando (condición de traslado, D14). */
+
 	public boolean hayPacientesGravesDelSector(int sector) {
 		for (Paciente p : pacientesEnCola) {
 			if (p.getSectorRequerido() == sector && p.getGravedad() >= 2 && p.getGravedad() <= 4) {

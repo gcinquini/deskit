@@ -2,14 +2,9 @@ package internacion.estadodelsistema;
 
 import des.Entity;
 
-/**
- * Entidad transitoria Paciente (ficha Paciente del MD).
- * La fase del ciclo de vida (lifecyclePhase de Entity) toma los estados del
- * diagrama del Paciente del MC (D5).
- */
+
 public class Paciente extends Entity {
 
-	/** Correlativo de llegada. Resuelve empates por orden de llegada (tabla lateral del MD). */
 	private final int orden;
 	private final int origen;
 	private int sectorRequerido;
@@ -19,11 +14,9 @@ public class Paciente extends Entity {
 	private double tiempoFinEspera = -1;
 	private int tipoEgreso = Codigos.EGRESO_EN_SISTEMA;
 
-	// D4: atributos que usan las rutinas del MD y que el MD no declara.
-	// AutorizaTraslado (tabla lateral del MD) no se modela: SIMIO no lo usa (D14 cerrada).
+
 	private double diasInternacion;
 	private double tiempoInicioInternacion = -1;
-	private boolean pasoPorSemet;
 
 	public Paciente(int orden, int origen) {
 		super("P" + orden, Codigos.FASE_INGRESANDO);
@@ -103,15 +96,6 @@ public class Paciente extends Entity {
 		this.tiempoInicioInternacion = tiempoInicioInternacion;
 	}
 
-	public boolean isPasoPorSemet() {
-		return pasoPorSemet;
-	}
-
-	public void setPasoPorSemet(boolean pasoPorSemet) {
-		this.pasoPorSemet = pasoPorSemet;
-	}
-
-	/** Texto corto para la traza. */
 	public String descripcion() {
 		return getId() + " (" + Codigos.nombreOrigen(origen) + ", " + Codigos.nombreSector(sectorRequerido)
 				+ ", gravedad " + gravedad + ")";

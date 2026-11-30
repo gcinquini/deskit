@@ -6,22 +6,17 @@ import java.util.List;
 
 import des.Entity;
 
-/**
- * Entidad permanente Sector (fichas Pediatría, Terapia Intensiva y Neonatología
- * del MD). Una sola clase con tres instancias (D2): las fichas son idénticas y
- * el MC las generaliza en Sector.
- */
+
 public class Sector extends Entity {
 
 	private final int codigo;
 	private final int cantidadCamas;
 	private int camasDisponibles;
 	private int camasOcupadas;
-	/** Acumulado del MD. También se acumula en los contadores (D25). */
+
 	private int cantidadPacientesInternados;
 
-	// D3 (cerrada): lista de internados en orden de ingreso. Reemplaza a la Cama
-	// excluida; la necesitan la remoción ("cama liberada") y el traslado.
+
 	private final List<Paciente> internados = new ArrayList<>();
 
 	public Sector(int codigo, int cantidadCamas) {
@@ -64,7 +59,7 @@ public class Sector extends Entity {
 		return camasDisponibles > 0;
 	}
 
-	/** Sector · Comienza ingreso (ES) + Finaliza ingreso (EP). */
+	// Sector · Comienza ingreso  + Finaliza ingreso
 	public void ingresar(Paciente p) {
 		if (!hayCamaLibre()) {
 			throw new IllegalStateException("Ingreso sin cama libre en " + getId() + ": " + p.getId());
@@ -76,7 +71,7 @@ public class Sector extends Entity {
 		verificarInvariantes();
 	}
 
-	/** Libera la cama de un paciente internado (alta o traslado). */
+	// Libera la cama de un paciente internado (alta o traslado).
 	public void egresar(Paciente p) {
 		if (!internados.remove(p)) {
 			throw new IllegalStateException("Egreso de un paciente no internado en " + getId() + ": " + p.getId());
@@ -86,10 +81,7 @@ public class Sector extends Entity {
 		verificarInvariantes();
 	}
 
-	/**
-	 * D14 (cerrada, SIMIO): internado de gravedad 1 con menor orden de llegada, o
-	 * null si no hay ninguno.
-	 */
+
 	public Paciente buscarTrasladable() {
 		Paciente elegido = null;
 		for (Paciente p : internados) {
@@ -100,7 +92,7 @@ public class Sector extends Entity {
 		return elegido;
 	}
 
-	/** Función del MD: valor instantáneo, se usa en la traza. La salida del MC está ponderada en el tiempo (D31). */
+	
 	public double porcentajeUtilizacion() {
 		return cantidadCamas == 0 ? 0.0 : 100.0 * camasOcupadas / cantidadCamas;
 	}
